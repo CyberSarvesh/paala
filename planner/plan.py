@@ -2,9 +2,8 @@
 
 Decisions documented here, because the work order asks for them:
 
-* Half-watered field at a replan. Progress is kept. The minutes already watered
-  (powered minutes between its old start and the replan time, from the prior
-  plan's windows) are subtracted, and only the remainder is scheduled. If the
+* Half-watered field at a replan. Progress is kept in watered_min, which adds up
+  across replans. Those minutes are subtracted, and only the remainder is scheduled. If the
   remainder no longer fits, the field becomes COVER, and the partial water is
   not counted as saved. Setup time is not charged twice.
 * Finished fields (prior status DONE, or SCHEDULED with end_min <= now_min)
@@ -88,14 +87,16 @@ def build_plan(
             old["status"] == "DONE"
             or (old["status"] == "SCHEDULED" and old["end_min"] is not None and old["end_min"] <= now_min)
         )
-        minutes = watering_minutes(f["area_m2"])
-        if old and not done and old["status"] == "SCHEDULED" and old["start_min"] is not None \
-                and old["start_min"] < now_min:
-            watered = powered_minutes(now_min, prior_windows) - powered_minutes(old["start_min"], prior_windows)
-            minutes = max(1, minutes - max(0, watered))
+        full = watering_minutes(f["area_m2"])
+        watered = old.get("watered_min", 0) if old else 0
+        if old and not done and old["status"] == "SCHEDULED" and old["start_min"] < now_min:
+            # the prior plan's windows say when the pump had power since this turn began
+            watered += powered_minutes(now_min, prior_windows) - powered_minutes(old["start_min"], prior_windows)
+        watered = full if done else min(watered, full)
+        minutes = max(1, full - watered)
         info[f["field_id"]] = dict(
             series=series, tcrit=tcrit, tmin=tmin, p=p, value=value, done=done, old=old,
-            minutes=minutes, deadline=_deadline(series, tcrit),
+            minutes=minutes, watered=watered, deadline=_deadline(series, tcrit),
             weight=FAIRNESS if f.get("missed_last") else 1.0,
         )
 
@@ -146,6 +147,7 @@ def build_plan(
             "deadline_min": d["deadline"],
             "start_min": start,
             "end_min": end,
+            "watered_min": d["watered"],
             "benefit_inr": round(d["value"]),
             "why": why,
             "temps_c": [round(t, 1) for t in d["series"]],
