@@ -61,7 +61,22 @@ def test_geometry_valid_area_and_no_overlap(fc):
         assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
 
 
-def test_heights_spread_from_low_to_high(fc):
-    h = [f["properties"]["height_m"] for f in fc["features"]]
-    assert min(h) < 2.0
-    assert max(h) - min(h) >= 5.0
+def test_one_connected_cluster_within_500_m_of_the_pump(fc):
+    lon0, lat0 = fc["pump_lonlat"]
+    kx, ky = 111320 * math.cos(math.radians(lat0)), 110574
+    boxes = [bbox([((x - lon0) * kx, (y - lat0) * ky) for x, y in f["geometry"]["coordinates"][0]])
+             for f in fc["features"]]
+    for x0, y0, x1, y1 in boxes:  # the farthest corner of every field
+        assert math.hypot(max(abs(x0), abs(x1)), max(abs(y0), abs(y1))) <= 500
+
+    def gap(a, b):
+        return math.hypot(max(a[0] - b[2], b[0] - a[2], 0), max(a[1] - b[3], b[1] - a[3], 0))
+
+    seen, todo = {0}, [0]
+    while todo:
+        i = todo.pop()
+        for j in range(len(boxes)):
+            if j not in seen and gap(boxes[i], boxes[j]) <= 12:
+                seen.add(j)
+                todo.append(j)
+    assert len(seen) == 24

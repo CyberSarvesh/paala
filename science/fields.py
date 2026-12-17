@@ -20,7 +20,11 @@ SEED = 20230115                # fixed random seed (ASSUMPTION)
 N_FIELDS = 24
 AREA_RANGE_M2 = (1500, 2500)   # work order WO-01
 ASPECT_RANGE = (1.0, 2.0)      # length / width (ASSUMPTION)
-GAP_M = 10.0                   # least gap between fields (ASSUMPTION)
+GAP_M = 10.0                   # gap between fields, a field path (ASSUMPTION)
+PER_ROW = 6                    # fields.cluster_per_row
+ROW_HEIGHT_M = 45.0            # fields.cluster_row_height_m
+SEARCH_STEP_M = 10.0           # fields.cluster_search_step_m
+POINT = (27.6782, 76.22962)    # forecast.point
 CROP_SHARE_POTATO = 0.25       # share of potato fields (ASSUMPTION)
 VALUE_INR_PER_M2 = {"mustard": 9.0, "potato": 20.0}   # ASSUMPTION, mustard matches section 5 example
 NAMES = ["Ramesh", "Suresh", "Kamla", "Mahendra", "Geeta", "Bhanwar", "Santosh", "Rukmini",
@@ -91,10 +95,14 @@ def build():
     if len(chosen) != N_FIELDS:
         raise RuntimeError(f"placed {len(chosen)} fields")
 
-    # Neutral ids: north to south, then west to east
+    # Neutral ids: north to south, then west to east. The scattered draw above only fixes each
+    # field's size and crop; the fields are then laid side by side as one cluster round the pump.
     chosen.sort(key=lambda p: (-round(p[2], 3), p[1]))
     crops = ["potato" if i < round(CROP_SHARE_POTATO * N_FIELDS) else "mustard" for i in range(N_FIELDS)]
     rng.shuffle(crops)
+    pump, rects = cluster([p[3] * p[4] for p in chosen], lambda r: sample(*r, crop.astype(float), order=0).mean() == 1.0,
+                          kx, ky)
+    chosen = [(float(np.nanmean(sample(*r, np.nan_to_num(hag, nan=0.0)))), *r) for r in rects]
     feats = []
     for i, ((h, lon0, la0, wm, hm), crop_name) in enumerate(zip(chosen, crops)):
         lon1, la1 = lon0 + wm / kx, la0 + hm / ky
@@ -108,10 +116,38 @@ def build():
                                      "missed_last": False}})
     fc = {"type": "FeatureCollection",
           "name": f"paala_{VILLAGE_NAME.lower()}_illustrative_fields",
+          "pump_lonlat": pump,
           "features": feats}
     (VILLAGE / "fields.geojson").write_text(json.dumps(fc, indent=1, ensure_ascii=False), encoding="utf-8")
     picture(dem, hag, tr, row["bounds"], feats)
     return feats
+
+
+def cluster(areas, on_cropland, kx, ky):
+    """Rows of PER_ROW fields, GAP_M apart, round a pump at the centre.
+
+    The pump goes at the point nearest the forecast point where every field is wholly on cropland.
+    Returns (pump [lon, lat], [(lon, lat, width_m, height_m)] in the order of `areas`).
+    """
+    rows = [areas[i:i + PER_ROW] for i in range(0, len(areas), PER_ROW)]
+    widths = [[a / ROW_HEIGHT_M for a in row] for row in rows]
+    total_w = max(sum(w) + GAP_M * (len(w) - 1) for w in widths)
+    total_h = len(rows) * ROW_HEIGHT_M + GAP_M * (len(rows) - 1)
+    offsets = []  # south-west corner of each field, metres from the pump
+    for r, row in enumerate(widths):
+        x, y = -total_w / 2, total_h / 2 - (r + 1) * ROW_HEIGHT_M - r * GAP_M
+        for w in row:
+            offsets.append((x, y, w, ROW_HEIGHT_M))
+            x += w + GAP_M
+    steps = range(-100, 101)
+    tries = sorted(((i * SEARCH_STEP_M, j * SEARCH_STEP_M) for i in steps for j in steps),
+                   key=lambda d: (math.hypot(*d), d))
+    for dx, dy in tries:
+        lon, lat = POINT[1] + dx / kx, POINT[0] + dy / ky
+        rects = [(lon + x / kx, lat + y / ky, w, h) for x, y, w, h in offsets]
+        if all(on_cropland(r) for r in rects):
+            return [round(lon, 7), round(lat, 7)], rects
+    raise RuntimeError("no all-cropland cluster within 1 km of the forecast point")
 
 
 def picture(dem, hag, tr, bounds, feats):
@@ -120,7 +156,9 @@ def picture(dem, hag, tr, bounds, feats):
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon
 
-    w, s, e, n = bounds
+    pts = [pt for f in feats for pt in f["geometry"]["coordinates"][0]]
+    xs, ys = zip(*pts)
+    w, s, e, n = min(xs) - 0.002, min(ys) - 0.002, max(xs) + 0.002, max(ys) + 0.002
     extent = (tr.c, tr.c + dem.shape[1] * tr.a, tr.f + dem.shape[0] * tr.e, tr.f)
     fig, ax = plt.subplots(figsize=(9, 8), dpi=120)
     im = ax.imshow(hag, extent=extent, cmap="viridis", vmin=0, vmax=np.nanpercentile(hag, 99))
