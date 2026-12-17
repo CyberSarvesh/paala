@@ -97,6 +97,12 @@ pump:
     note: A farmer who missed out last night gets 25 percent extra weight tonight.
     source: ASSUMPTION
 
+  partial_watering_kept:
+    value: true
+    unit: bool
+    note: A half-watered field keeps its progress at a replan, and watering pauses and resumes across a power cut.
+    source: ASSUMPTION
+
 forecast:
   start_hour:
     value: 18
