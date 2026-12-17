@@ -1,0 +1,27 @@
+{
+ "bias_c": -1.119,
+ "station_nights": 587,
+ "last_training_night": "2023-01-12",
+ "per_station": {
+  "Narnaul": {
+   "bias_c": -1.322,
+   "nights": 131
+  },
+  "Alwar": {
+   "bias_c": -2.431,
+   "nights": 124
+  },
+  "Pilani": {
+   "bias_c": -1.136,
+   "nights": 70
+  },
+  "Jaipur": {
+   "bias_c": 1.252,
+   "nights": 133
+  },
+  "Sikar": {
+   "bias_c": -2.086,
+   "nights": 129
+  }
+ }
+}

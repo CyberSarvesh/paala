@@ -393,3 +393,51 @@ web:
     unit: min
     note: Time slider step and play step.
     source: ASSUMPTION
+
+# Station check of the January 2023 frost week (truth-check). Fixed before any 13-18 Jan score was computed.
+stations:
+  list:
+    value:
+      - {wmo: "42177", name: Narnaul, lat: 28.000, lon: 76.083, elev_m: 308}
+      - {wmo: "42255", name: Alwar, lat: 27.500, lon: 76.583, elev_m: 271}
+      - {wmo: "42174", name: Pilani, lat: 28.333, lon: 75.583, elev_m: 301}
+      - {wmo: "42348", name: Jaipur, lat: 26.824, lon: 75.812, elev_m: 385}
+      - {wmo: "42249", name: Sikar, lat: 27.617, lon: 75.133, elev_m: 433}
+    unit: stations
+    note: The five nearest WMO stations in NOAA isd-history.csv (38 to 108 km from the forecast point).
+    source: https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv
+  synop_url:
+    value: https://www.ogimet.com/cgi-bin/getsynop
+    unit: url
+    note: Raw SYNOP reports. The night minimum is group 2snTTT of section 333 in the 03 UTC (08:30 IST) report.
+    source: https://www.ogimet.com/synops.phtml.en
+  train_periods:
+    value: [["2021-12-01", "2022-02-28"], ["2022-12-01", "2023-01-12"]]
+    unit: evening dates
+    note: Nights the bias correction may learn from. All are before 13 Jan 2023.
+    source: ASSUMPTION
+  test_nights:
+    value: ["2023-01-13", "2023-01-14", "2023-01-15", "2023-01-16", "2023-01-17", "2023-01-18"]
+    unit: evening dates
+    note: The frost week. Scored once.
+    source: ASSUMPTION
+  forecast_hours:
+    value: [18, 8]
+    unit: local hour, inclusive
+    note: Forecast minimum window matched to the 08:30 IST report.
+    source: ASSUMPTION
+  correction:
+    value: pooled_mean_bias
+    unit: rule
+    note: One number, the mean of (station minimum - forecast minimum at the station) over all training station-nights.
+    source: ASSUMPTION
+  air_frost_c:
+    value: 0.0
+    unit: degC
+    note: Event "air frost" is a station (2 m) minimum at or below this.
+    source: ASSUMPTION
+  ground_frost_risk_c:
+    value: 4.0
+    unit: degC
+    note: Event "ground frost possible" is a 2 m minimum at or below this, since a clear calm night can leave the ground several degrees colder than the air.
+    source: ASSUMPTION
