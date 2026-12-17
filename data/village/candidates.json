@@ -1,0 +1,281 @@
+{
+ "candidates": [
+  {
+   "name": "Kotputli",
+   "lat": 27.7,
+   "lon": 76.2,
+   "why": "field frost reported 16 Jan 2023 (Scroll)",
+   "score": 0.741,
+   "cropland_frac": 0.931,
+   "relief_between_fields_m": 11.9,
+   "elev_range_m": 23.6,
+   "bounds": [
+    76.21434,
+    27.66459,
+    76.2449,
+    27.69181
+   ],
+   "centre": [
+    27.6782,
+    76.22962
+   ],
+   "om_grid": [
+    27.662565,
+    76.16161,
+    359.0
+   ],
+   "nights": {
+    "2023-01-14": {
+     "tmin_c": 4.2,
+     "at": "2023-01-15T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.11,
+     "stability_at_min": 0.49,
+     "stability_mean": 0.524
+    },
+    "2023-01-15": {
+     "tmin_c": 2.5,
+     "at": "2023-01-16T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 1.7,
+     "stability_at_min": 0.63,
+     "stability_mean": 0.503
+    },
+    "2023-01-16": {
+     "tmin_c": 2.5,
+     "at": "2023-01-17T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.51,
+     "stability_at_min": 0.365,
+     "stability_mean": 0.539
+    },
+    "2023-01-17": {
+     "tmin_c": 3.3,
+     "at": "2023-01-18T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 1.35,
+     "stability_at_min": 0.747,
+     "stability_mean": 0.765
+    },
+    "2023-01-18": {
+     "tmin_c": 5.0,
+     "at": "2023-01-19T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 1.2,
+     "stability_at_min": 0.794,
+     "stability_mean": 0.634
+    }
+   },
+   "coldest_night": "2023-01-15",
+   "frost_report_night": "2023-01-15"
+  },
+  {
+   "name": "Jhunjhunu foothills",
+   "lat": 28.13,
+   "lon": 75.4,
+   "why": "Aravalli foothills, director's check point",
+   "score": 0.313,
+   "cropland_frac": 0.395,
+   "relief_between_fields_m": 11.9,
+   "elev_range_m": 90.5,
+   "bounds": [
+    75.36916,
+    28.14347,
+    75.39972,
+    28.1707
+   ],
+   "centre": [
+    28.15709,
+    75.38444
+   ],
+   "om_grid": [
+    28.154655,
+    75.44118,
+    339.0
+   ],
+   "nights": {
+    "2023-01-14": {
+     "tmin_c": 2.9,
+     "at": "2023-01-15T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.1,
+     "stability_at_min": 0.494,
+     "stability_mean": 0.417
+    },
+    "2023-01-15": {
+     "tmin_c": 2.4,
+     "at": "2023-01-16T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 0.71,
+     "stability_at_min": 0.923,
+     "stability_mean": 0.581
+    },
+    "2023-01-16": {
+     "tmin_c": 4.4,
+     "at": "2023-01-17T02:00",
+     "cloud_pct": 0,
+     "wind_ms": 0.73,
+     "stability_at_min": 0.918,
+     "stability_mean": 0.615
+    },
+    "2023-01-17": {
+     "tmin_c": 2.1,
+     "at": "2023-01-18T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 1.55,
+     "stability_at_min": 0.681,
+     "stability_mean": 0.51
+    },
+    "2023-01-18": {
+     "tmin_c": 5.2,
+     "at": "2023-01-19T02:00",
+     "cloud_pct": 50,
+     "wind_ms": 2.8,
+     "stability_at_min": 0.143,
+     "stability_mean": 0.344
+    }
+   },
+   "coldest_night": "2023-01-17",
+   "frost_report_night": null
+  },
+  {
+   "name": "Sikar foothills",
+   "lat": 27.62,
+   "lon": 75.5,
+   "why": "Aravalli foothills near Khandela (ASSUMPTION: point picked by eye)",
+   "score": 0.32,
+   "cropland_frac": 0.838,
+   "relief_between_fields_m": 5.7,
+   "elev_range_m": 33.2,
+   "bounds": [
+    75.51438,
+    27.58459,
+    75.54465,
+    27.61181
+   ],
+   "centre": [
+    27.5982,
+    75.52952
+   ],
+   "om_grid": [
+    27.592266,
+    75.47085,
+    520.0
+   ],
+   "nights": {
+    "2023-01-14": {
+     "tmin_c": 3.7,
+     "at": "2023-01-15T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.14,
+     "stability_at_min": 0.481,
+     "stability_mean": 0.399
+    },
+    "2023-01-15": {
+     "tmin_c": 4.1,
+     "at": "2023-01-16T03:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.9,
+     "stability_at_min": 0.26,
+     "stability_mean": 0.286
+    },
+    "2023-01-16": {
+     "tmin_c": 3.2,
+     "at": "2023-01-17T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 3.11,
+     "stability_at_min": 0.213,
+     "stability_mean": 0.327
+    },
+    "2023-01-17": {
+     "tmin_c": 5.8,
+     "at": "2023-01-18T03:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.5,
+     "stability_at_min": 0.368,
+     "stability_mean": 0.39
+    },
+    "2023-01-18": {
+     "tmin_c": 6.3,
+     "at": "2023-01-19T03:00",
+     "cloud_pct": 2,
+     "wind_ms": 2.46,
+     "stability_at_min": 0.372,
+     "stability_mean": 0.467
+    }
+   },
+   "coldest_night": "2023-01-16",
+   "frost_report_night": null
+  },
+  {
+   "name": "Fatehpur plains",
+   "lat": 27.99,
+   "lon": 74.95,
+   "why": "-4.7 C reported 15 Jan 2023 (Outlook), flat",
+   "score": 0.497,
+   "cropland_frac": 0.793,
+   "relief_between_fields_m": 9.4,
+   "elev_range_m": 23.3,
+   "bounds": [
+    74.90422,
+    27.95903,
+    74.93478,
+    27.98625
+   ],
+   "centre": [
+    27.97264,
+    74.9195
+   ],
+   "om_grid": [
+    28.01406,
+    74.96614,
+    325.0
+   ],
+   "nights": {
+    "2023-01-14": {
+     "tmin_c": 3.0,
+     "at": "2023-01-15T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.53,
+     "stability_at_min": 0.359,
+     "stability_mean": 0.213
+    },
+    "2023-01-15": {
+     "tmin_c": 2.1,
+     "at": "2023-01-16T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.34,
+     "stability_at_min": 0.416,
+     "stability_mean": 0.633
+    },
+    "2023-01-16": {
+     "tmin_c": 4.7,
+     "at": "2023-01-17T02:00",
+     "cloud_pct": 0,
+     "wind_ms": 1.92,
+     "stability_at_min": 0.554,
+     "stability_mean": 0.479
+    },
+    "2023-01-17": {
+     "tmin_c": 2.6,
+     "at": "2023-01-18T06:00",
+     "cloud_pct": 0,
+     "wind_ms": 2.2,
+     "stability_at_min": 0.461,
+     "stability_mean": 0.433
+    },
+    "2023-01-18": {
+     "tmin_c": 7.2,
+     "at": "2023-01-19T02:00",
+     "cloud_pct": 92,
+     "wind_ms": 3.16,
+     "stability_at_min": 0.016,
+     "stability_mean": 0.232
+    }
+   },
+   "coldest_night": "2023-01-15",
+   "frost_report_night": "2023-01-14"
+  }
+ ],
+ "errors": []
+}
