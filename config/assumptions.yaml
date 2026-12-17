@@ -145,6 +145,59 @@ forecast:
     note: Forecast point, centre of the chosen Kotputli box from the WO-01 site search (data/village/candidates.json).
     source: ASSUMPTION
 
+# AWS backend constants (WO-05). Template values are checked against these by tests/backend/test_template.py.
+backend:
+  schedule_cron:
+    value: cron(0 15-23 * * ? *)
+    unit: EventBridge Scheduler cron
+    note: Pipeline runs at 15:00 and then every hour to 23:00. Set in backend/template.yaml. Set by the plan, section 4.
+    source: ASSUMPTION
+  schedule_timezone:
+    value: Asia/Kolkata
+    unit: IANA time zone
+    note: Schedule times are IST. Set by the plan, section 4.
+    source: ASSUMPTION
+  live_village_id:
+    value: kotputli
+    unit: id
+    note: Village the schedule runs for, with data/village/fields.geojson and forecast.point.
+    source: ASSUMPTION
+  forecast_retries:
+    value: 3
+    unit: attempts
+    note: Step Functions retries of the forecast step on ForecastUnavailable, after the first try.
+    source: ASSUMPTION
+  forecast_retry_wait_s:
+    value: 30
+    unit: s
+    note: First Step Functions wait between forecast attempts, doubled each time.
+    source: ASSUMPTION
+  forecast_timeout_s:
+    value: 20
+    unit: s
+    note: HTTP timeout for one Open-Meteo request inside the Lambda.
+    source: ASSUMPTION
+  replan_conflict_retries:
+    value: 3
+    unit: attempts
+    note: Times a replan reloads and retries when another writer saved the same plan version first.
+    source: ASSUMPTION
+  max_body_bytes:
+    value: 2048
+    unit: bytes
+    note: Larger POST bodies are rejected with 400.
+    source: ASSUMPTION
+  api_rate_per_s:
+    value: 10
+    unit: requests/s
+    note: HTTP API default route throttle, protects the budget on a public URL.
+    source: ASSUMPTION
+  api_burst:
+    value: 20
+    unit: requests
+    note: HTTP API default route burst limit.
+    source: ASSUMPTION
+
 # Satellite proof constants (WO-04). None of these change a model default.
 satellite:
   product:
