@@ -1,0 +1,38 @@
+{
+ "bias_c": -1.119,
+ "station_nights": 29,
+ "missing": 1,
+ "mean_error_raw_c": 1.27,
+ "mean_abs_error_raw_c": 2.03,
+ "mean_abs_error_corrected_c": 1.91,
+ "air_frost_c": {
+  "threshold_c": 0.0,
+  "raw": {
+   "hits": 0,
+   "misses": 4,
+   "false_alarms": 0,
+   "correct_quiet": 25
+  },
+  "corrected": {
+   "hits": 0,
+   "misses": 4,
+   "false_alarms": 0,
+   "correct_quiet": 25
+  }
+ },
+ "ground_frost_risk_c": {
+  "threshold_c": 4.0,
+  "raw": {
+   "hits": 10,
+   "misses": 8,
+   "false_alarms": 4,
+   "correct_quiet": 7
+  },
+  "corrected": {
+   "hits": 15,
+   "misses": 3,
+   "false_alarms": 4,
+   "correct_quiet": 7
+  }
+ }
+}

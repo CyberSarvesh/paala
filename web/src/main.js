@@ -90,8 +90,10 @@ async function render() {
   // plain line about the scenario
   const note = $('note');
   note.replaceChildren();
-  if (scen.level_c === null) {
-    note.append('Forecast as issued: the forecast showed no frost, yet frost was reported in this area (');
+  if (scen.kind === 'hindsight') {
+    note.append(`Hindsight, not a forecast: the night shifted so the village low is ${scen.level_c}°C, the mean minimum at the two nearest weather stations (38 and 40 km away).`);
+  } else if (scen.level_c === null) {
+    note.append('Archived forecast (short range): it showed no frost, yet frost was reported in this area (');
     const a = el('a', null, 'news report');
     a.href = FROST_REPORT_URL;
     a.target = '_blank';
