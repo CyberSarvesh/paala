@@ -4,3 +4,4 @@ data/cache/
 .env*
 .aws-sam/
 __pycache__/
+.dodsrc

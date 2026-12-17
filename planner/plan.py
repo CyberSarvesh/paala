@@ -13,7 +13,7 @@ Decisions documented here, because the work order asks for them:
   and totals always use the unweighted value.
 * Baselines (coldest first, first come) water every not-yet-done field in their
   order, in the same windows, and only count a field finished by its deadline.
-  They do not know which fields are SAFE, so they waste time on them. "First
+  They choose from the same at-risk fields as Paala, so only the order differs. "First
   come" means the order the fields are listed in.
 """
 import math
@@ -112,7 +112,7 @@ def build_plan(
 
     done_inr = sum(info[f["field_id"]]["value"] for f in fields if info[f["field_id"]]["done"])
     saved = done_inr + sum(info[j.field_id]["value"] for j in chosen)
-    plain = [job(fid, False) for fid in open_ids]
+    plain = [job(fid, False) for fid in open_ids if info[fid]["p"] >= SAFE_BELOW]
     coldest = sorted(plain, key=lambda j: (info[j.field_id]["tmin"], j.field_id))
     totals = {
         "saved_inr": round(saved),

@@ -145,6 +145,59 @@ forecast:
     note: Forecast point, centre of the chosen Kotputli box from the WO-01 site search (data/village/candidates.json).
     source: ASSUMPTION
 
+# Satellite proof constants (WO-04). None of these change a model default.
+satellite:
+  product:
+    value: ECO_L2T_LSTE v002
+    unit: dataset
+    note: ECOSTRESS tiled land surface temperature, 70 m, MGRS tile 43RFL covers the area.
+    source: https://www.earthdata.nasa.gov/data/catalog/lpcloud-eco-l2t-lste-002
+  area_km:
+    value: 10.0
+    unit: km
+    note: Side of the square comparison area centred on forecast.point.
+    source: ASSUMPTION
+  night_window_ist:
+    value: [22.0, 7.0]
+    unit: local hour
+    note: Scenes kept from 22:00 to 07:00 IST, December to February. Set by the plan, section 6 WO-04.
+    source: ASSUMPTION
+  min_clear_share:
+    value: 0.70
+    unit: fraction of cropland pixels
+    note: A scene is dropped if under this share of cropland pixels is clear. Chosen before any score was computed.
+    source: ASSUMPTION
+  clear_pixel_rule:
+    value: finite LST in 150-400 K, cloud == 0, water == 0, QC bits 0-1 <= 1
+    unit: rule
+    note: QC bits 0-1 are 0 best, 1 nominal, 2 cloud, 3 not produced (ECOSTRESS L2 user guide).
+    source: ASSUMPTION
+  crop_min_frac_70m:
+    value: 0.5
+    unit: fraction
+    note: A 70 m pixel is cropland if over half of it is WorldCover class 40 (same rule as site.crop_min_frac).
+    source: ASSUMPTION
+  cold_share:
+    value: 0.20
+    unit: fraction
+    note: Coldest-pixel share for the overlap score. Chance equals this share. Set by the plan, section 6 WO-04.
+    source: ASSUMPTION
+  split_rule:
+    value: alternate
+    unit: rule
+    note: Distinct clear nights sorted by date, alternating tune, test. Frozen in data/village/satellite_split.json.
+    source: ASSUMPTION
+  h0_grid_m:
+    value: [2.0, 3.0, 5.0, 7.5, 10.0, 15.0, 20.0, 30.0, 50.0]
+    unit: m
+    note: Values of h0 tried in tuning. amp is fitted by least squares for each.
+    source: ASSUMPTION
+  stab_min_for_ratio:
+    value: 0.3
+    unit: stability
+    note: Ground offset divided by stability is only reported above this. Set in crew/orders/WO-04.md.
+    source: ASSUMPTION
+
 # Terrain, site and field constants (WO-01)
 terrain:
   smooth_sigma_px:

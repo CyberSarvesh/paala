@@ -70,13 +70,13 @@ def fetch(lat, lon, night, mode):
     nxt = (date.fromisoformat(night) + timedelta(days=1)).isoformat()
     path = _cache_path(lat, lon, night, mode)
     if mode == "replay" and path.exists():
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
     else:
         params = dict(latitude=lat, longitude=lon, start_date=night, end_date=nxt,
                       hourly=",".join(VARS), wind_speed_unit="ms", timezone="Asia/Kolkata")
         text = _get(URLS[mode], params)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
     return _night_frame(json.loads(text), night, path)
 
 
