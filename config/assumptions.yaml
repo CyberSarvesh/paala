@@ -1,0 +1,110 @@
+# Every number used by Paala. Source is a link, or the word ASSUMPTION.
+# WO-04 may tune frost.h0_m and frost.amp_c on satellite nights.
+
+frost:
+  wind_scale_ms:
+    value: 2.5
+    unit: m/s
+    note: Wind speed at which calm-air stability drops to 1/e. Starting guess.
+    source: ASSUMPTION
+  h0_m:
+    value: 15.0
+    unit: m
+    note: Height scale for cold-air pooling. Starting guess, tuned in WO-04.
+    source: ASSUMPTION
+  amp_c:
+    value: 3.0
+    unit: degC
+    note: Largest pooling adjustment to field temperature. Starting guess, tuned in WO-04.
+    source: ASSUMPTION
+  terrain_radius_m:
+    value: 500
+    unit: m
+    note: Radius for height above nearby low ground (WO-01).
+    source: ASSUMPTION
+  min_relief_m:
+    value: 15
+    unit: m
+    note: Least relief between fields for a village site (WO-01).
+    source: ASSUMPTION
+  cold_pooling_basis:
+    value: low ground is colder on calm clear nights
+    unit: text
+    note: Qualitative basis for the model.
+    source: https://www.fao.org/4/y7223e/y7223e0c.htm
+
+damage:
+  sigma_c:
+    value: 1.6
+    unit: degC
+    note: Forecast error. Published frost models report about 1.5 to 1.7.
+    source: https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2022.963781/epub
+  gain_c:
+    value: 2.0
+    unit: degC
+    note: Warming from watering. FAO reports roughly 1 to 4, we stay cautious.
+    source: https://www.fao.org/4/y7223e/y7223e0d.htm
+  tcrit_mustard_c:
+    value: -2.0
+    unit: degC
+    note: Mustard in flower or pod. Saskatchewan guidance says affected at -2 to -3.
+    source: https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sask-ag-now/crops/fall-frost-on-crops
+  tcrit_potato_c:
+    value: -1.0
+    unit: degC
+    note: Potato leaves. Hardiness table says damaged at 0 to -2.
+    source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10202904/table/Tab2
+  safe_below_p:
+    value: 0.10
+    unit: probability
+    note: Damage chance under this is status SAFE.
+    source: ASSUMPTION
+
+pump:
+  horizon_min:
+    value: 750
+    unit: min after 18:00
+    note: Planning horizon, ends 06:30.
+    source: ASSUMPTION
+  water_depth_mm:
+    value: 25
+    unit: mm
+    note: Water applied per field per night.
+    source: ASSUMPTION
+  flow_m3_per_h:
+    value: 40
+    unit: m3/h
+    note: Pump flow for the one village pump.
+    source: ASSUMPTION
+  setup_min:
+    value: 10
+    unit: min
+    note: Setup time per field.
+    source: ASSUMPTION
+  deadline_margin_c:
+    value: 1.0
+    unit: degC
+    note: Water must arrive before the field is within this of tcrit. Timing idea from FAO.
+    source: https://www.fao.org/4/y7223e/y7223e0d.htm
+  step_min:
+    value: 5
+    unit: min
+    note: Planner time step. Exact for times that are multiples of it.
+    source: ASSUMPTION
+  fairness_weight:
+    value: 1.25
+    unit: multiplier
+    note: A farmer who missed out last night gets 25 percent extra weight tonight.
+    source: ASSUMPTION
+
+forecast:
+  start_hour:
+    value: 18
+    unit: local hour
+    note: Night starts at 18:00. temps_c holds 13 hourly values, 18:00 to 06:00.
+    source: ASSUMPTION
+  hours:
+    value: 13
+    unit: count
+    note: Hourly values per field in plan.json.
+    source: ASSUMPTION
