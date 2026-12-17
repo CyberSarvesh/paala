@@ -107,6 +107,17 @@ def simulate(temps, fields, windows, gain, sigma, n, seed, error_model):
     return out
 
 
+def exact_means(temps, fields, windows, gain):
+    """{rule: expected value saved (INR)}, the number the sampled means approach."""
+    temps = np.asarray(temps, float)
+    out = {}
+    for rule, spans in plans(temps, fields, windows, gain).items():
+        out[rule] = sum(expected_saved(f["value_inr"], temps[:, i].tolist(), config.tcrit_for(f["crop"]),
+                                       spans[f["field_id"]][1], gain=gain)
+                        for i, f in enumerate(fields) if f["field_id"] in spans)
+    return out
+
+
 def _base_temps(amp):
     """24-field temperatures (hours x fields) for the replay night, from the cached forecast."""
     from science.forecast import fetch
@@ -141,15 +152,17 @@ def run_all():
                     res = simulate(temps, fields, windows, gain, sigma, n, seed, model)
                     at_risk = len(at_risk_jobs(temps, fields, gain))
                     others = [r for r in RULES if r != "paala"]
-                    best_other = max(res[r].mean() for r in others)
+                    exact = exact_means(temps, fields, windows, gain)
+                    best_other = max(exact[r] for r in others)
                     row = dict(amp_c=amp, gain_c=gain, error_model=model, scenario=kind,
                                severity_c=round(s, 2), at_risk_fields=at_risk,
-                               **{f"{r}_inr": round(float(res[r].mean()), 1) for r in RULES})
-                    row["paala_minus_best_other_inr"] = round(float(res["paala"].mean() - best_other), 1)
+                               **{f"{r}_inr": round(float(res[r].mean()), 1) for r in RULES},
+                               **{f"{r}_exact_inr": round(exact[r], 1) for r in RULES})
+                    row["paala_minus_best_other_inr"] = round(float(exact["paala"] - best_other), 1)
                     for r in others:
                         d = res["paala"] - res[r]
                         row[f"draws_paala_lower_than_{r}"] = int((d < -1e-9).sum())
-                        diff = float(d.mean())
+                        diff = exact["paala"] - exact[r]  # classified on the exact value, not the sample
                         row[f"result_vs_{r}"] = "tie" if abs(diff) <= tol else ("win" if diff > 0 else "LOSS")
                     rows.append(row)
     return rows, n

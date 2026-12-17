@@ -12,18 +12,19 @@ Branch `truth-check`, 17 Dec 2026. Nothing pushed, nothing deployed.
 ## 1. The missed frost
 
 **The "forecast" we replay is not the evening-before forecast.** Open-Meteo's historical-forecast series stitches the first hours of successive model runs
-(https://open-meteo.com/en/docs/historical-forecast-api). The previous-day run, at the village, was warmer still:
+(https://open-meteo.com/en/docs/historical-forecast-api). For comparison, one named model (GFS) at the village, stitched and previous-day run:
 
-| Evening | Stitched forecast min | Previous-day run min |
-|---|---|---|
-| 13 Jan | 6.6 | 7.5 |
-| 14 Jan | 3.6 | 3.8 |
-| 15 Jan | 2.8 | 4.8 |
-| 16 Jan | 3.0 | 4.9 |
-| 17 Jan | 2.9 | 5.4 |
-| 18 Jan | 4.8 | 6.7 |
+| Evening | Replayed series (best match) | GFS stitched | GFS previous-day run |
+|---|---|---|---|
+| 13 Jan | 6.6 | 5.8 | 7.5 |
+| 14 Jan | 3.6 | 3.6 | 3.8 |
+| 15 Jan | 2.8 | 4.4 | 4.8 |
+| 16 Jan | 3.0 | 4.3 | 4.9 |
+| 17 Jan | 2.9 | 5.7 | 5.4 |
+| 18 Jan | 4.8 | 6.0 | 6.7 |
 
-(https://previous-runs-api.open-meteo.com/v1/forecast. Its documentation says most models are archived from January 2024, yet it returned values for 2023, so treat this column as indicative.)
+(https://previous-runs-api.open-meteo.com/v1/forecast with `models=gfs_seamless`. Its documentation says most models are archived from January 2024, with GFS from March 2021, yet it returned 2023 values, so treat these as indicative.)
+The GFS day-ahead run was warmer than GFS stitched on 5 of 6 nights.
 
 **Stations.** The five nearest WMO stations. Minimums are decoded from the official SYNOP reports relayed by Ogimet (https://www.ogimet.com/cgi-bin/getsynop). The source URL of every value is in `data/village/station_frost_week.csv`.
 NOAA's daily summaries returned 404 for four of the five.
@@ -54,8 +55,17 @@ Mean absolute error: 2.03 °C without, 1.91 °C with. **For air frost the correc
 the nights are not independent, and 6 nights is not a validation. The stations disagree in sign (Jaipur +1.25, Alwar -2.43), so one pooled number is crude.
 The correction is not used in the app.
 
-**Was it ground frost?** Cannot be determined. I found no ground or grass thermometer reading, and no clear satellite pass from 13 to 18 Jan.
-It is consistent with ground frost: the two nearest stations read 3.0 and 0.0 °C on 15 Jan, and FAO says temperature falls faster near the radiating surface on clear nights
+**Was it ground frost?** Cannot be determined. It is consistent with ground frost, but no reading shows it. What I searched:
+
+- The five stations' 03 UTC reports, mornings 14 to 19 Jan: no ground-state or grass-minimum group in any (section 555 is empty).
+- ECOSTRESS: no clear pass from 13 to 18 Jan.
+- IMD press releases: on 17 Jan IMD **forecast** "Ground Frost conditions in isolated places" including Rajasthan for 18 Jan
+  (https://internal.imd.gov.in/press_release/20230117_pr_2110.pdf). The releases of 17, 18 and 19 Jan record no observed ground frost.
+  They do record observed minimums of -2.7 °C at Churu (morning of 17 Jan) and -1.5 °C at Sikar (morning of 18 Jan); the Sikar value matches our table.
+- A search summary says IMD releases of 11 and 13 Jan warned of a cold wave in parts of Rajasthan for 15 to 17 Jan. I did not open those two.
+  So do not say nobody forecast the cold; say our forecast input did not show frost.
+
+The two nearest stations read 3.0 and 0.0 °C on 15 Jan, and FAO says temperature falls faster near the radiating surface on clear nights
 (https://www.fao.org/4/y7223e/y7223e07.htm). The news report (Scroll) is a video post; its -4 °C figure is for Fatehpur, about 130 km away.
 
 **Hindsight scenario.** Added as "Hindsight: matched to the observed minimum (not a forecast)": village low 1.5 °C, the mean of the two nearest stations.
@@ -93,9 +103,13 @@ AssertionError: 6 cases below a simple rule: [(3.0, 3.0, -3, 'earliest_deadline'
 
 (terrain amp, watering gain, village low, rule, Paala, rule). One case had terrain on.
 
-**The bug.** Paala planned as if the cold would arrive exactly on forecast; the score allows for forecast error.
-The planner now maximises the same expected value the simulation averages, with an exact search over sets of fields. The scoring was not changed.
-One consequence: a pump turn may now end after the field's forecast deadline, when it still has a chance of helping.
+**The bug: rounding.** The old planner rounded every watering time up to 5-minute steps, which wasted enough pump time to lose to the simple rules.
+I first put the cause down to forecast-deadline uncertainty. That was wrong: the old planner with 1-minute steps is below a rule in **0** cases.
+
+**What I changed goes further than the fix needed.** The planner now maximises the same expected value the simulation averages, with an exact search over sets of fields,
+so "never below a rule" holds by construction. The scoring was not changed. Against the simple 1-minute fix, over 30 frost cases it is worth a median
++₹2,107 (3.7%), at most +₹10,140 (22.5%), never less. The price: a pump turn may now end after the field's forecast deadline, when it still has a chance of helping.
+If you would rather have the one-line fix, say so.
 
 **After the fix**, simulation means (₹, 500 draws, gain 2 °C, shared error, power cut 23:00 to 00:30):
 
@@ -116,25 +130,30 @@ OFF  -3        24     96195   53954   91689   53954
 OFF  -4        24     60039   43699   43699   43699
 ```
 
-All 84 cases:
+All 84 cases, classified on the exact expected value (the sampled means are kept in `evidence_cases.csv` beside it):
 
 ```
 cases: 84, draws per case: 500
-vs coldest_first: losses 2, ties 22, wins 60
-vs earliest_deadline: losses 4, ties 22, wins 58
-vs first_come: losses 2, ties 22, wins 60
+vs coldest_first: losses 0, ties 20, wins 64
+vs earliest_deadline: losses 0, ties 20, wins 64
+vs first_come: losses 0, ties 20, wins 64
 ```
 
-All losses are with terrain off and independent error per field. They are sampling noise: exact value and 100,000 draws for those cases:
-
-```
- gain 1 level -1: paala exact 50740 sampled 50934  coldest_first 22391/22519  earliest_deadline 49962/50118  first_come 22391/22519
- gain 1 level -4: paala exact 17831 sampled 17748  coldest_first 15533/15409  earliest_deadline 15533/15409  first_come 15533/15409
- gain 2 level -1: paala exact 84960 sampled 85101  coldest_first 34569/34667  earliest_deadline 83671/83730  first_come 34569/34667
- gain 3 level +1: paala exact 22112 sampled 22011  coldest_first 22080/21982  earliest_deadline 22080/21982  first_come 22080/21982
-```
+Some 500-draw sample means are still slightly below a rule (terrain off, error per field). That is sampling noise; with 100,000 draws Paala is ahead in the four cases checked.
 
 **Single nights:** Paala can still do worse than a rule on up to 211 of 500 draws. Say "on average", never "always".
+
+**After a power cut** (the live demo). The simple rules are scored as if they knew about the cut from 18:00, while Paala replans at 23:00. Paala is still not below either in any scenario:
+
+```
+scenario      Paala    coldest  first come
+low  1 C     20,513    20,513   20,513
+low  0 C     50,002    11,259   17,807
+low -1 C     84,354    26,096   35,189
+low -2 C   1,01,311    42,716   50,232
+low -3 C     86,830    49,544   52,201
+low -4 C     54,998    40,763   39,441
+```
 
 ## 4. Satellite check
 
@@ -167,12 +186,13 @@ d969f93 truth-check 2: one connected field cluster round a defined pump
 Checks at the end:
 
 ```
-pytest:           141 passed in 17.15s
+pytest:           141 passed
 web npm test:     Tests  17 passed (17)
 web npm run build: built in 3.47s
 ```
 
-In the running map I checked the new scenario, the label, the -2 °C numbers and the power cut, with no console errors. I did not look at the 3D picture.
+In the running map I checked the new scenario, the label, the -2 °C numbers and the power cut, with no console errors. I looked at the 3D map at -2 °C: the 24 fields are large and distinct, a big improvement; some labels on the right run off the edge in a narrow window.
+Planner memory and time at -2 °C: peak 188 MiB and 0.82 s before a cut, 22 MiB and 0.11 s after. The Lambda is set to 512 MB.
 
 Numbers the map shows now:
 
@@ -194,9 +214,13 @@ village low -4 C         at-risk 24   Paala ₹65,317   coldest ₹47,912   firs
 - The stations are 39 to 108 km away. None is at the village.
 - The guarantee is about expected value under our own assumed error (1.6 °C), not measured outcomes. Crop values are made up. With the fairness weight on, unweighted totals could fall below a rule by design.
 - The pump position is assumed. The cluster was checked against a 2021 land-cover map only, not against current imagery.
-- The planner search is limited to 24 fields. It takes about 0.5 s here; not tried on Lambda.
+- The planner search is limited to 24 fields, and was not tried on Lambda.
 - `crew/reports/WO-09.md` and its ratios are out of date; use this report.
 - The backend's demo plan still uses a made-up fixture village, not these fields.
+
+## Files downloaded
+
+Public data only, into `data/cache/` (station list 2.9 MB from NOAA, SYNOP text from Ogimet, forecasts from Open-Meteo, three IMD press releases). The station reports and forecasts behind the frozen correction are now committed, so it can be checked without downloading again. The other attempts (NOAA daily files, mostly error pages) are not.
 
 ## What I need from you
 
