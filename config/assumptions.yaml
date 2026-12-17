@@ -375,3 +375,21 @@ fields:
     unit: INR/m2
     note: Crop value for potato fields.
     source: ASSUMPTION
+
+# Map display constants (WO-06), mirrored in web/src/config.js
+web:
+  height_exaggeration:
+    value: 4
+    unit: multiplier
+    note: Terrain height exaggeration on the 3D map. Shown on screen.
+    source: ASSUMPTION
+  temp_colour_stops_c:
+    value: [-4, -2, 0, 3, 8]
+    unit: degC
+    note: Colour stops for field fill at the slider time. Display only.
+    source: ASSUMPTION
+  slider_step_min:
+    value: 5
+    unit: min
+    note: Time slider step and play step.
+    source: ASSUMPTION

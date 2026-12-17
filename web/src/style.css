@@ -11,6 +11,7 @@
   background: var(--bg);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body { display: grid; grid-template-rows: auto auto 1fr auto; height: 100vh; overflow: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; }

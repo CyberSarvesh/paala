@@ -5,3 +5,4 @@ data/cache/
 .aws-sam/
 __pycache__/
 .dodsrc
+.claude/

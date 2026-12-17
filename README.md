@@ -16,3 +16,10 @@ py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pytest
 ```
+
+## Run the map
+
+```powershell
+npm --prefix web install
+npm --prefix web run dev
+```

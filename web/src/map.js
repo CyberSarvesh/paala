@@ -39,6 +39,7 @@ export function createMap(el, fields, onPick) {
       sources: {
         terrain: demSource,
         shade: { ...demSource },
+        relief: { ...demSource },
         fields: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       },
       sky: {
@@ -53,12 +54,21 @@ export function createMap(el, fields, onPick) {
       layers: [
         { id: 'night', type: 'background', paint: { 'background-color': '#0a1222' } },
         {
+          // Village ground is roughly 340 to 385 m; colour makes its few metres of relief readable.
+          id: 'relief', type: 'color-relief', source: 'relief',
+          paint: {
+            'color-relief-color': ['interpolate', ['linear'], ['elevation'],
+              340, '#0a1426', 355, '#142a3f', 362, '#24463f', 370, '#4a6b45', 385, '#8a8a58'],
+            'color-relief-opacity': 0.85,
+          },
+        },
+        {
           id: 'hillshade', type: 'hillshade', source: 'shade',
           paint: {
             'hillshade-shadow-color': '#02040a',
-            'hillshade-highlight-color': '#3b5680',
+            'hillshade-highlight-color': '#8fb0e0',
             'hillshade-accent-color': '#0d1a30',
-            'hillshade-exaggeration': 0.7,
+            'hillshade-exaggeration': 1,
           },
         },
         {
