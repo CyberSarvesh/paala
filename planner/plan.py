@@ -7,14 +7,14 @@ Decisions documented here, because the work order asks for them:
   remainder no longer fits, the field becomes COVER, and the partial water is
   not counted as saved. Setup time is not charged twice.
 * Finished fields (prior status DONE, or SCHEDULED with end_min <= now_min)
-  stay DONE with their old times. Their benefit counts toward all three totals
-  equally, so the comparison is only about the remaining decisions.
+  stay DONE with their old times, and count toward Paala's total.
 * The 25 percent fairness weight changes which fields are chosen. benefit_inr
   and totals always use the unweighted value.
-* Baselines (coldest first, first come) water every not-yet-done field in their
-  order, in the same windows, and only count a field finished by its deadline.
-  They choose from the same at-risk fields as Paala, so only the order differs. "First
-  come" means the order the fields are listed in.
+* Baselines (coldest first, first come) are scored over the whole night on their
+  own: full watering times, all of the given windows, the same at-risk fields, and
+  only fields finished by their deadline count. Callers must pass the whole
+  night's windows for these two totals to be meaningful. "First come" means the
+  order the fields are listed in.
 """
 import math
 
@@ -112,12 +112,18 @@ def build_plan(
 
     done_inr = sum(info[f["field_id"]]["value"] for f in fields if info[f["field_id"]]["done"])
     saved = done_inr + sum(info[j.field_id]["value"] for j in chosen)
-    plain = [job(fid, False) for fid in open_ids if info[fid]["p"] >= SAFE_BELOW]
+    # Naive rules get the whole night to themselves: full watering times, no credit for Paala's work.
+    plain = [
+        Job(f["field_id"], watering_minutes(f["area_m2"]), info[f["field_id"]]["deadline"], info[f["field_id"]]["value"])
+        for f in fields
+        if info[f["field_id"]]["p"] >= SAFE_BELOW
+    ]
     coldest = sorted(plain, key=lambda j: (info[j.field_id]["tmin"], j.field_id))
+    night_windows = [tuple(w) for w in windows]
     totals = {
         "saved_inr": round(saved),
-        "coldest_first_inr": round(_simulate(coldest, live, done_inr)),
-        "first_come_inr": round(_simulate(plain, live, done_inr)),
+        "coldest_first_inr": round(_simulate(coldest, night_windows, 0)),
+        "first_come_inr": round(_simulate(plain, night_windows, 0)),
     }
 
     out = []

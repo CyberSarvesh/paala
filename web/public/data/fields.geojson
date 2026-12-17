@@ -1,0 +1,942 @@
+{
+ "type": "FeatureCollection",
+ "name": "paala_kotputli_illustrative_fields",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2435177,
+       27.6900859
+      ],
+      [
+       76.2438878,
+       27.6900859
+      ],
+      [
+       76.2438878,
+       27.6905627
+      ],
+      [
+       76.2435177,
+       27.6905627
+      ],
+      [
+       76.2435177,
+       27.6900859
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F01",
+    "farmer": "Ramesh (fictional)",
+    "crop": "mustard",
+    "area_m2": 1924,
+    "height_m": 4.6,
+    "value_inr": 17300,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.235081,
+       27.6886479
+      ],
+      [
+       76.2354469,
+       27.6886479
+      ],
+      [
+       76.2354469,
+       27.6892447
+      ],
+      [
+       76.235081,
+       27.6892447
+      ],
+      [
+       76.235081,
+       27.6886479
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F02",
+    "farmer": "Suresh (fictional)",
+    "crop": "mustard",
+    "area_m2": 2380,
+    "height_m": 5.1,
+    "value_inr": 21400,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2373617,
+       27.6875299
+      ],
+      [
+       76.2377048,
+       27.6875299
+      ],
+      [
+       76.2377048,
+       27.6880823
+      ],
+      [
+       76.2373617,
+       27.6880823
+      ],
+      [
+       76.2373617,
+       27.6875299
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F03",
+    "farmer": "Kamla (fictional)",
+    "crop": "mustard",
+    "area_m2": 2066,
+    "height_m": 12.6,
+    "value_inr": 18600,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2390555,
+       27.6882675
+      ],
+      [
+       76.2396556,
+       27.6882675
+      ],
+      [
+       76.2396556,
+       27.6885959
+      ],
+      [
+       76.2390555,
+       27.6885959
+      ],
+      [
+       76.2390555,
+       27.6882675
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F04",
+    "farmer": "Mahendra (fictional)",
+    "crop": "mustard",
+    "area_m2": 2148,
+    "height_m": 13.7,
+    "value_inr": 19300,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.240651,
+       27.6876919
+      ],
+      [
+       76.2412742,
+       27.6876919
+      ],
+      [
+       76.2412742,
+       27.68801
+      ],
+      [
+       76.240651,
+       27.68801
+      ],
+      [
+       76.240651,
+       27.6876919
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F05",
+    "farmer": "Geeta (fictional)",
+    "crop": "potato",
+    "area_m2": 2161,
+    "height_m": 10.9,
+    "value_inr": 43200,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2281811,
+       27.686585
+      ],
+      [
+       76.2288479,
+       27.686585
+      ],
+      [
+       76.2288479,
+       27.6868981
+      ],
+      [
+       76.2281811,
+       27.6868981
+      ],
+      [
+       76.2281811,
+       27.686585
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F06",
+    "farmer": "Bhanwar (fictional)",
+    "crop": "mustard",
+    "area_m2": 2276,
+    "height_m": 1.1,
+    "value_inr": 20500,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2415179,
+       27.6874016
+      ],
+      [
+       76.2418365,
+       27.6874016
+      ],
+      [
+       76.2418365,
+       27.6879645
+      ],
+      [
+       76.2415179,
+       27.6879645
+      ],
+      [
+       76.2415179,
+       27.6874016
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F07",
+    "farmer": "Santosh (fictional)",
+    "crop": "potato",
+    "area_m2": 1955,
+    "height_m": 8.6,
+    "value_inr": 39100,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2162951,
+       27.6861014
+      ],
+      [
+       76.2166526,
+       27.6861014
+      ],
+      [
+       76.2166526,
+       27.6865358
+      ],
+      [
+       76.2162951,
+       27.6865358
+      ],
+      [
+       76.2162951,
+       27.6861014
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F08",
+    "farmer": "Rukmini (fictional)",
+    "crop": "mustard",
+    "area_m2": 1693,
+    "height_m": 3.4,
+    "value_inr": 15200,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2337277,
+       27.6849474
+      ],
+      [
+       76.2340406,
+       27.6849474
+      ],
+      [
+       76.2340406,
+       27.6854015
+      ],
+      [
+       76.2337277,
+       27.6854015
+      ],
+      [
+       76.2337277,
+       27.6849474
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F09",
+    "farmer": "Hanuman (fictional)",
+    "crop": "mustard",
+    "area_m2": 1549,
+    "height_m": 5.7,
+    "value_inr": 13900,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.240117,
+       27.6853089
+      ],
+      [
+       76.2405296,
+       27.6853089
+      ],
+      [
+       76.2405296,
+       27.6857732
+      ],
+      [
+       76.240117,
+       27.6857732
+      ],
+      [
+       76.240117,
+       27.6853089
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F10",
+    "farmer": "Sita (fictional)",
+    "crop": "mustard",
+    "area_m2": 2088,
+    "height_m": 9.7,
+    "value_inr": 18800,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2364765,
+       27.6844004
+      ],
+      [
+       76.2370532,
+       27.6844004
+      ],
+      [
+       76.2370532,
+       27.684678
+      ],
+      [
+       76.2364765,
+       27.684678
+      ],
+      [
+       76.2364765,
+       27.6844004
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F11",
+    "farmer": "Mohan (fictional)",
+    "crop": "mustard",
+    "area_m2": 1745,
+    "height_m": 13.2,
+    "value_inr": 15700,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2396943,
+       27.6825296
+      ],
+      [
+       76.2402128,
+       27.6825296
+      ],
+      [
+       76.2402128,
+       27.6828911
+      ],
+      [
+       76.2396943,
+       27.6828911
+      ],
+      [
+       76.2396943,
+       27.6825296
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F12",
+    "farmer": "Prem (fictional)",
+    "crop": "mustard",
+    "area_m2": 2043,
+    "height_m": 0.6,
+    "value_inr": 18400,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2316757,
+       27.6816818
+      ],
+      [
+       76.232039,
+       27.6816818
+      ],
+      [
+       76.232039,
+       27.6822992
+      ],
+      [
+       76.2316757,
+       27.6822992
+      ],
+      [
+       76.2316757,
+       27.6816818
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F13",
+    "farmer": "Laxmi (fictional)",
+    "crop": "mustard",
+    "area_m2": 2445,
+    "height_m": 6.3,
+    "value_inr": 22000,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2174391,
+       27.680706
+      ],
+      [
+       76.2178282,
+       27.680706
+      ],
+      [
+       76.2178282,
+       27.681227
+      ],
+      [
+       76.2174391,
+       27.681227
+      ],
+      [
+       76.2174391,
+       27.680706
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F14",
+    "farmer": "Ramprasad (fictional)",
+    "crop": "potato",
+    "area_m2": 2210,
+    "height_m": 2.8,
+    "value_inr": 44200,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2173193,
+       27.6796166
+      ],
+      [
+       76.2179434,
+       27.6796166
+      ],
+      [
+       76.2179434,
+       27.6799319
+      ],
+      [
+       76.2173193,
+       27.6799319
+      ],
+      [
+       76.2173193,
+       27.6796166
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F15",
+    "farmer": "Kailash (fictional)",
+    "crop": "mustard",
+    "area_m2": 2145,
+    "height_m": 4.0,
+    "value_inr": 19300,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2288347,
+       27.6792119
+      ],
+      [
+       76.2291636,
+       27.6792119
+      ],
+      [
+       76.2291636,
+       27.6797198
+      ],
+      [
+       76.2288347,
+       27.6797198
+      ],
+      [
+       76.2288347,
+       27.6792119
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F16",
+    "farmer": "Saroj (fictional)",
+    "crop": "mustard",
+    "area_m2": 1821,
+    "height_m": 2.3,
+    "value_inr": 16400,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2378191,
+       27.6761393
+      ],
+      [
+       76.2382039,
+       27.6761393
+      ],
+      [
+       76.2382039,
+       27.676696
+      ],
+      [
+       76.2378191,
+       27.676696
+      ],
+      [
+       76.2378191,
+       27.6761393
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F17",
+    "farmer": "Gopal (fictional)",
+    "crop": "mustard",
+    "area_m2": 2335,
+    "height_m": 6.9,
+    "value_inr": 21000,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2313194,
+       27.6707527
+      ],
+      [
+       76.231691,
+       27.6707527
+      ],
+      [
+       76.231691,
+       27.6712826
+      ],
+      [
+       76.2313194,
+       27.6712826
+      ],
+      [
+       76.2313194,
+       27.6707527
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F18",
+    "farmer": "Bhagwati (fictional)",
+    "crop": "potato",
+    "area_m2": 2146,
+    "height_m": 10.3,
+    "value_inr": 42900,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.215499,
+       27.669875
+      ],
+      [
+       76.2158311,
+       27.669875
+      ],
+      [
+       76.2158311,
+       27.6704291
+      ],
+      [
+       76.215499,
+       27.6704291
+      ],
+      [
+       76.215499,
+       27.669875
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F19",
+    "farmer": "Shankar (fictional)",
+    "crop": "mustard",
+    "area_m2": 2006,
+    "height_m": 1.7,
+    "value_inr": 18100,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2293564,
+       27.6682615
+      ],
+      [
+       76.2297184,
+       27.6682615
+      ],
+      [
+       76.2297184,
+       27.6687616
+      ],
+      [
+       76.2293564,
+       27.6687616
+      ],
+      [
+       76.2293564,
+       27.6682615
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F20",
+    "farmer": "Manju (fictional)",
+    "crop": "mustard",
+    "area_m2": 1973,
+    "height_m": 8.0,
+    "value_inr": 17800,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2300188,
+       27.6674495
+      ],
+      [
+       76.2303922,
+       27.6674495
+      ],
+      [
+       76.2303922,
+       27.6679919
+      ],
+      [
+       76.2300188,
+       27.6679919
+      ],
+      [
+       76.2300188,
+       27.6674495
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F21",
+    "farmer": "Jagdish (fictional)",
+    "crop": "potato",
+    "area_m2": 2208,
+    "height_m": 11.4,
+    "value_inr": 44200,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2283763,
+       27.6653411
+      ],
+      [
+       76.2288508,
+       27.6653411
+      ],
+      [
+       76.2288508,
+       27.6657365
+      ],
+      [
+       76.2283763,
+       27.6657365
+      ],
+      [
+       76.2283763,
+       27.6653411
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F22",
+    "farmer": "Pushpa (fictional)",
+    "crop": "mustard",
+    "area_m2": 2045,
+    "height_m": 9.2,
+    "value_inr": 18400,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2291671,
+       27.6648869
+      ],
+      [
+       76.2296695,
+       27.6648869
+      ],
+      [
+       76.2296695,
+       27.6651874
+      ],
+      [
+       76.2291671,
+       27.6651874
+      ],
+      [
+       76.2291671,
+       27.6648869
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F23",
+    "farmer": "Om Prakash (fictional)",
+    "crop": "potato",
+    "area_m2": 1646,
+    "height_m": 12.0,
+    "value_inr": 32900,
+    "missed_last": false
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       76.2413139,
+       27.664778
+      ],
+      [
+       76.2417224,
+       27.664778
+      ],
+      [
+       76.2417224,
+       27.6651389
+      ],
+      [
+       76.2413139,
+       27.6651389
+      ],
+      [
+       76.2413139,
+       27.664778
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "field_id": "F24",
+    "farmer": "Dhapu (fictional)",
+    "crop": "mustard",
+    "area_m2": 1607,
+    "height_m": 7.4,
+    "value_inr": 14500,
+    "missed_last": false
+   }
+  }
+ ]
+}

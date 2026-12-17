@@ -1,0 +1,47 @@
+{
+ "night": "2023-01-15",
+ "scenarios": [
+  {
+   "level_c": null,
+   "label": "Forecast as issued",
+   "before": "forecast_before.json",
+   "after": "forecast_after.json"
+  },
+  {
+   "level_c": 1,
+   "label": "Scenario: village low 1 C",
+   "before": "level_1_before.json",
+   "after": "level_1_after.json"
+  },
+  {
+   "level_c": 0,
+   "label": "Scenario: village low 0 C",
+   "before": "level_0_before.json",
+   "after": "level_0_after.json"
+  },
+  {
+   "level_c": -1,
+   "label": "Scenario: village low -1 C",
+   "before": "level_-1_before.json",
+   "after": "level_-1_after.json"
+  },
+  {
+   "level_c": -2,
+   "label": "Scenario: village low -2 C",
+   "before": "level_-2_before.json",
+   "after": "level_-2_after.json"
+  },
+  {
+   "level_c": -3,
+   "label": "Scenario: village low -3 C",
+   "before": "level_-3_before.json",
+   "after": "level_-3_after.json"
+  },
+  {
+   "level_c": -4,
+   "label": "Scenario: village low -4 C",
+   "before": "level_-4_before.json",
+   "after": "level_-4_after.json"
+  }
+ ]
+}
