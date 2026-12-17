@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paala control room</title>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">Paala <span class="sub">frost and pump control room</span></div>
+      <div id="mode" class="mode" aria-live="polite">LOADING</div>
+      <label class="scenario">Scenario
+        <select id="scenario" aria-label="Scenario"></select>
+      </label>
+    </header>
+    <p id="note" class="note"></p>
+
+    <main class="layout">
+      <div id="map" class="map" role="region" aria-label="3D map of the village fields"></div>
+
+      <aside class="panel">
+        <section class="score">
+          <div class="rules" role="group" aria-label="Watering order">
+            <button data-rule="coldest">Coldest first</button>
+            <button data-rule="first">First come</button>
+            <button data-rule="paala">Paala</button>
+          </div>
+          <div class="big" id="big">–</div>
+          <div class="big-label">crop value saved <span id="rule-name"></span></div>
+          <div class="caveat">Simulated, made-up crop values</div>
+          <div id="cut-flag" class="cut-flag" hidden>⚡ after power cut</div>
+        </section>
+
+        <section class="actions">
+          <button id="cut" class="cut">⚡ Power cut 23:00 to 00:30</button>
+          <button id="reset" class="reset" disabled>Reset</button>
+        </section>
+
+        <section id="changes" class="changes" hidden>
+          <h2>What changed</h2>
+          <ul id="change-list"></ul>
+        </section>
+
+        <section class="schedule">
+          <h2>Paala's pump schedule</h2>
+          <ol id="schedule"></ol>
+          <p id="others" class="small"></p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="time">
+      <button id="play" aria-label="Play the night">▶</button>
+      <div class="slider-wrap">
+        <div id="windows" class="windows" aria-hidden="true"></div>
+        <input id="slider" type="range" min="0" max="750" step="5" value="0" aria-label="Time of night" />
+        <div class="ticks"><span>18:00</span><span>21:00</span><span>00:00</span><span>03:00</span><span>06:30</span></div>
+      </div>
+      <div class="now">
+        <div id="clock" class="clock">18:00</div>
+        <div id="power" class="power">Power on</div>
+      </div>
+    </footer>
+
+    <div class="legend" id="legend"></div>
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
