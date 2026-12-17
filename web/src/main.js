@@ -66,6 +66,7 @@ function renderLegend() {
   lg.append(el('div', 'lg-title', 'Field fill: temperature at slider time'), grad, scale);
   lg.append(el('div', 'small', `Height exaggerated ×${HEIGHT_EXAGGERATION}`));
   lg.append(el('div', 'small', 'Field shapes and farmer names are illustrative'));
+  lg.append(el('div', 'small', 'Terrain effect: assumption, not confirmed by our satellite test'));
 }
 
 async function render() {

@@ -1,5 +1,5 @@
 # Every number used by Paala. Source is a link, or the word ASSUMPTION.
-# WO-04 may tune frost.h0_m and frost.amp_c on satellite nights.
+# Terrain effect: assumption, not confirmed by our satellite test. WO-04 did not change frost.h0_m or frost.amp_c.
 
 frost:
   wind_scale_ms:
@@ -10,12 +10,12 @@ frost:
   h0_m:
     value: 15.0
     unit: m
-    note: Height scale for cold-air pooling. Starting guess, tuned in WO-04.
+    note: "Terrain effect: assumption, not confirmed by our satellite test. Height scale for cold-air pooling, a starting guess that was not tuned."
     source: ASSUMPTION
   amp_c:
     value: 3.0
     unit: degC
-    note: Largest pooling adjustment to field temperature. Starting guess, tuned in WO-04.
+    note: "Terrain effect: assumption, not confirmed by our satellite test. Largest pooling adjustment to field temperature, a starting guess that was not tuned."
     source: ASSUMPTION
   terrain_radius_m:
     value: 500
