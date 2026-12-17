@@ -251,6 +251,54 @@ satellite:
     note: Ground offset divided by stability is only reported above this. Set in crew/orders/WO-04.md.
     source: ASSUMPTION
 
+# Evidence simulation constants (WO-09). Crop values come from fields.geojson and are made up.
+evidence:
+  night:
+    value: "2023-01-15"
+    unit: date
+    note: Replay night whose hourly shape is used (Open-Meteo historical forecast, cached by WO-02).
+    source: ASSUMPTION
+  power_cut_min:
+    value: [300, 390]
+    unit: min after 18:00
+    note: Power cut 23:00 to 00:30, as the WO-09 order says.
+    source: ASSUMPTION
+  severities_c:
+    value: [1, 0, -1, -2, -3, -4]
+    unit: degC village mean minimum
+    note: Scenario severities, made by shifting the whole night. Not forecasts. The unshifted forecast is also run.
+    source: ASSUMPTION
+  n_draws:
+    value: 500
+    unit: count
+    note: Random forecast-error draws per case.
+    source: ASSUMPTION
+  seed:
+    value: 20260109
+    unit: integer
+    note: Fixed seed. Every case uses the same standard-normal draws.
+    source: ASSUMPTION
+  gains_c:
+    value: [1.0, 2.0, 3.0]
+    unit: degC
+    note: Warming from watering, tried in turn. Range reported by FAO is roughly 1 to 4.
+    source: https://www.fao.org/4/y7223e/y7223e0d.htm
+  amps_c:
+    value: [3.0, 0.0]
+    unit: degC
+    note: Terrain pooling on (frost.amp_c) and off, because WO-04 did not confirm pooling.
+    source: ASSUMPTION
+  error_models:
+    value: [shared, per_field]
+    unit: text
+    note: shared = one error per draw for the whole village (forecast bias). per_field = independent error per field, a harsher case. Both use damage.sigma_c.
+    source: ASSUMPTION
+  tie_tolerance_inr:
+    value: 1.0
+    unit: INR
+    note: Mean difference at or under this counts as a tie.
+    source: ASSUMPTION
+
 # Terrain, site and field constants (WO-01)
 terrain:
   smooth_sigma_px:
