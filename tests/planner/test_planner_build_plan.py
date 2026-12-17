@@ -2,6 +2,8 @@ import copy
 
 import pytest
 
+from planner import config
+from planner.benefit import expected_saved
 from planner.fixture_village import FIXTURE_FIELDS, FIXTURE_TEMPS, FIXTURE_WINDOWS
 from planner.plan import build_plan, watering_minutes
 
@@ -28,12 +30,16 @@ def test_plan_matches_the_section_5_contract():
         assert f["why"]
 
 
-def test_scheduled_fields_fit_the_power_windows_and_deadlines():
+def test_scheduled_fields_fit_the_power_windows_and_are_worth_watering():
     plan = build_plan(FIXTURE_FIELDS, FIXTURE_TEMPS, FIXTURE_WINDOWS, "scheduled")
     scheduled = [f for f in plan["fields"] if f["status"] == "SCHEDULED"]
     assert scheduled
     for f in scheduled:
-        assert f["start_min"] < f["end_min"] <= f["deadline_min"]
+        assert f["start_min"] < f["end_min"] <= 750
+        # deadline_min is the forecast estimate; a later turn must still have a chance of helping
+        field = next(x for x in FIXTURE_FIELDS if x["field_id"] == f["field_id"])
+        series = [row[FIXTURE_FIELDS.index(field)] for row in FIXTURE_TEMPS]
+        assert expected_saved(field["value_inr"], series, config.tcrit_for(field["crop"]), f["end_min"]) > 0
     ordered = sorted(scheduled, key=lambda f: f["start_min"])
     for a, b in zip(ordered, ordered[1:]):
         assert a["end_min"] <= b["start_min"] or a["end_min"] <= b["end_min"]

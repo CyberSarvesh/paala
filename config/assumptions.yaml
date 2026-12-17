@@ -101,11 +101,6 @@ pump:
     unit: degC
     note: Water must arrive before the field is within this of tcrit. Timing idea from FAO.
     source: https://www.fao.org/4/y7223e/y7223e0d.htm
-  step_min:
-    value: 5
-    unit: min
-    note: Planner time step. Exact for times that are multiples of it.
-    source: ASSUMPTION
   fairness_weight:
     value: 1.25
     unit: multiplier

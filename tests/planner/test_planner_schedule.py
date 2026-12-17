@@ -2,17 +2,17 @@ import itertools
 import random
 
 from planner.benefit import benefit, p_damage
-from planner.schedule import Job, choose, powered_minutes
+from planner.schedule import Job, best_order, powered_minutes, run_in_order
 
 J = [Job("A", 60, 60, 10), Job("B", 60, 120, 9), Job("C", 120, 120, 15), Job("D", 60, 240, 4)]
 
 
 def test_full_power():
-    assert [j.field_id for j in choose(J, [(0, 240)])] == ["A", "B", "D"]
+    assert [j.field_id for j in best_order(J, [(0, 240)])] == ["A", "B", "D"]
 
 
 def test_power_cut():
-    assert [j.field_id for j in choose(J, [(0, 60), (120, 240)])] == ["A", "D"]
+    assert [j.field_id for j in best_order(J, [(0, 60), (120, 240)])] == ["A", "D"]
 
 
 def test_hump():
@@ -62,22 +62,39 @@ def random_case(rng, off_grid):
     return jobs, windows
 
 
-def test_choose_matches_brute_force_on_200_random_cases():
+def test_best_order_matches_brute_force_on_200_random_cases():
     rng = random.Random(2026)
     for _ in range(200):
         jobs, windows = random_case(rng, off_grid=False)
-        got = sum(j.benefit for j in choose(jobs, windows))
+        got = sum(j.benefit for j in best_order(jobs, windows))
         assert abs(got - brute_force(jobs, windows)) < 1e-9, (jobs, windows)
 
 
-def test_choose_matches_brute_force_with_off_grid_power_cuts():
+def test_best_order_matches_brute_force_with_off_grid_power_cuts():
     rng = random.Random(7)
     for _ in range(200):
         jobs, windows = random_case(rng, off_grid=True)
-        got = sum(j.benefit for j in choose(jobs, windows))
+        got = sum(j.benefit for j in best_order(jobs, windows))
         assert abs(got - brute_force(jobs, windows)) < 1e-9, (jobs, windows)
 
 
-def test_choose_with_no_jobs_or_no_power():
-    assert choose([], [(0, 100)]) == []
-    assert choose(J, []) == []
+def test_best_order_with_no_jobs_or_no_power():
+    assert best_order([], [(0, 100)]) == []
+    assert best_order(J, []) == []
+
+
+def test_best_order_matches_every_permutation_when_value_fades_over_time():
+    rng = random.Random(11)
+    for _ in range(60):
+        jobs, windows = random_case(rng, off_grid=True)
+        jobs = jobs[:5]
+
+        def value(j, end):
+            return j.benefit if end <= j.deadline else j.benefit * 0.4 if end <= j.deadline + 60 else 0.0
+
+        def total(order):
+            return sum(value(next(j for j in order if j.field_id == f), end)
+                       for f, (_, end) in run_in_order(order, windows).items())
+
+        best = max(total(p) for p in itertools.permutations(jobs))
+        assert abs(total(best_order(jobs, windows, value)) - best) < 1e-9, (jobs, windows)

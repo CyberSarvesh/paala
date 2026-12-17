@@ -1,8 +1,7 @@
-"""Best set of fields for one pump (plan section 4.3)."""
-import math
+"""Best fields, in the best order, for one pump (plan section 4.3)."""
 from dataclasses import dataclass
 
-from planner import config
+import numpy as np
 
 
 @dataclass(frozen=True)
@@ -17,19 +16,68 @@ def powered_minutes(clock, windows):
     return sum(max(0, min(clock, b) - a) for a, b in windows)
 
 
-def choose(jobs, windows, step=config.get("pump", "step_min")):
-    """Best set of fields for one pump. Exact, for times in multiples of `step`."""
-    total = powered_minutes(10**9, windows) // step
-    best = [(0.0, ())] + [None] * total
-    for j in sorted(jobs, key=lambda j: (j.deadline, j.field_id)):
-        need = math.ceil(j.minutes / step)
-        cap = min(total, powered_minutes(j.deadline, windows) // step)
-        for t in range(cap, need - 1, -1):
-            if best[t - need] is not None:
-                value = best[t - need][0] + j.benefit
-                if best[t] is None or value > best[t][0] + 1e-12:
-                    best[t] = (value, best[t - need][1] + (j,))
-    return list(max((b for b in best if b), key=lambda b: b[0])[1])
+def wall_clock(work, windows):
+    """Minute at which `work` minutes of pumping are finished, pausing in power cuts."""
+    for a, b in sorted(windows):
+        if work <= b - a:
+            return a + work
+        work -= b - a
+    return None
+
+
+def best_order(jobs, windows, value=None):
+    """The fields to water, in order, with the largest total value(job, end minute).
+
+    Exact. value must not grow as `end` gets later, so the pump never gains by waiting, and the
+    minute a set of jobs ends does not depend on their order. That allows a search over sets.
+    By default a job is worth its benefit if it ends by its deadline, else nothing.
+    """
+    value = value or (lambda j, end: j.benefit if end <= j.deadline else 0.0)
+    total = powered_minutes(10**9, windows)
+    jobs = sorted(jobs, key=lambda j: (j.deadline, j.field_id))
+    if len(jobs) > 24:
+        raise ValueError(f"best_order handles up to 24 jobs, got {len(jobs)}")
+    ends = [wall_clock(w, windows) for w in range(total + 1)]
+    gain = []
+    for j in jobs:
+        table = np.zeros(total + 1)
+        for w in range(j.minutes, total + 1):
+            table[w] = value(j, ends[w])
+        gain.append(table)
+
+    size = 1 << len(jobs)
+    best = np.full(size, -1.0)
+    best[0] = 0.0
+    last = np.full(size, -1, np.int8)
+    used = np.zeros(size, np.int16)
+    layer = np.zeros(1, np.int64)
+    top, top_mask = 0.0, 0
+    while layer.size:
+        found = []
+        for i in reversed(range(len(jobs))):  # ties keep the latest deadline last
+            src = layer[(layer & (1 << i) == 0) & (used[layer] + jobs[i].minutes <= total)]
+            work = used[src] + jobs[i].minutes
+            add = gain[i][work]
+            src, work, add = src[add > 0], work[add > 0], add[add > 0]
+            dst = src | (1 << i)
+            cand = best[src] + add
+            better = cand > best[dst] + 1e-9
+            dst = dst[better]
+            found.append(dst[best[dst] < 0])
+            best[dst] = cand[better]
+            last[dst] = i
+            used[dst] = work[better]
+        layer = np.unique(np.concatenate(found)) if found else np.zeros(0, np.int64)
+        if layer.size:
+            k = int(np.argmax(best[layer]))
+            if best[layer[k]] > top + 1e-9:
+                top, top_mask = float(best[layer[k]]), int(layer[k])
+    order = []
+    while top_mask:
+        i = int(last[top_mask])
+        order.append(jobs[i])
+        top_mask &= ~(1 << i)
+    return order[::-1]
 
 
 def run_in_order(jobs, windows):

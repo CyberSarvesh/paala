@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 
 from planner import config
-from planner.benefit import benefit, p_damage
+from planner.benefit import benefit, expected_saved, p_damage
 from planner.plan import HORIZON, MARGIN, SAFE_BELOW, watering_minutes
-from planner.schedule import Job, choose, run_in_order
+from planner.schedule import Job, best_order, run_in_order
 
 RULES = ["paala", "coldest_first", "earliest_deadline", "first_come"]
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -62,7 +62,11 @@ def plans(temps, fields, windows, gain):
     temps = np.asarray(temps, float)
     jobs = at_risk_jobs(temps, fields, gain)
     tmin = {f["field_id"]: float(temps[:, i].min()) for i, f in enumerate(fields)}
-    chosen = sorted(choose(jobs, windows), key=lambda j: (j.deadline, j.field_id))
+    value = {f["field_id"]: f["value_inr"] for f in fields}
+    series = {f["field_id"]: temps[:, i].tolist() for i, f in enumerate(fields)}
+    tcrit = {f["field_id"]: config.tcrit_for(f["crop"]) for f in fields}
+    chosen = best_order(jobs, windows, lambda j, end: expected_saved(
+        value[j.field_id], series[j.field_id], tcrit[j.field_id], end, gain=gain))
     orders = {
         "paala": chosen,
         "coldest_first": sorted(jobs, key=lambda j: (tmin[j.field_id], j.field_id)),
