@@ -4,10 +4,12 @@ Paala predicts which fields in a village will freeze tonight, then decides which
 
 Winter Hacks entry. Plan: `PAALA_BATTLE_PLAN.md`. Work orders: `crew/orders/`. Reports: `crew/reports/`.
 
+Field boundaries, crops, values and farmer names are illustrative, not surveyed.
+
 ## Run the tests
 
 ```powershell
 py -3.13 -m venv .venv
-.venv\Scripts\python -m pip install pytest pyyaml
+.venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pytest
 ```

@@ -10,3 +10,5 @@ Data and tools Paala uses or plans to use. All farmers and fields in the demo ar
 - Crop limits: [Saskatchewan Agriculture](https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sask-ag-now/crops/fall-frost-on-crops), [hardiness table](https://pmc.ncbi.nlm.nih.gov/articles/PMC10202904/table/Tab2)
 - January 2023 losses: [Down To Earth](https://www.downtoearth.org.in/news/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256)
 - Built with [Kiro](https://kiro.dev) and Kiro Crew
+- Cropland map: [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access), CC BY 4.0. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+- Python libraries: pytest, PyYAML, NumPy, SciPy, rasterio, Matplotlib, Requests, pandas
