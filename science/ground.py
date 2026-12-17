@@ -132,12 +132,10 @@ def forecast(name, lat, lon):
     return json.loads(path.read_text())
 
 
-WIND_SCALE_MS = 2.5     # config/assumptions.yaml frost.wind_scale_ms
-
-
 def night_stability(cloud_pct, wind_ms):
-    """Section 4.1 stability for a night hour. WO-02 owns the shared version in science/frost.py."""
-    return (1 - cloud_pct / 100) * math.exp(-(wind_ms / WIND_SCALE_MS) ** 2)
+    """Section 4.1 stability for a night hour, from science/frost.py."""
+    from science.frost import stability
+    return float(stability(cloud_pct, wind_ms, True))
 
 
 def night_stats(om, night):
