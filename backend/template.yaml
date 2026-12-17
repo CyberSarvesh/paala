@@ -1,0 +1,236 @@
+# Paala backend (WO-05). Region ap-south-1 (backend/samconfig.toml).
+# Before `sam build`, stage the code:  .venv/Scripts/python backend/build.py
+# Constants here are listed in config/assumptions.yaml (backend.*) and checked by tests/backend/test_template.py.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Paala - frost forecast, pump plan and power-cut replan for one village
+
+Globals:
+  Function:
+    Runtime: python3.13
+    CodeUri: .build/
+    Architectures:
+      - x86_64
+    MemorySize: 512
+    Timeout: 30
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref Table
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - content-type
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 10
+        ThrottlingBurstLimit: 20
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: GET plan, GET field, POST event (replan)
+      Handler: paala_api.api.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+      Events:
+        GetPlan:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /villages/{id}/plan
+            Method: get
+        PostEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /villages/{id}/events
+            Method: post
+        GetField:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /villages/{id}/fields/{field_id}
+            Method: get
+
+  FetchFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Fetch the Open-Meteo forecast for tonight and save the raw answer to S3
+      Handler: paala_api.pipeline.fetch_handler
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref Bucket
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref Bucket
+
+  FrostFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Frost model, hours x fields temperatures
+      Handler: paala_api.pipeline.frost_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+
+  PlanFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Plan the pump and publish a new plan version
+      Handler: paala_api.pipeline.plan_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+
+  StaleFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Keep the last good plan and mark it stale
+      Handler: paala_api.pipeline.stale_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref Table
+
+  Pipeline:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: STANDARD
+      DefinitionSubstitutions:
+        FetchArn: !GetAtt FetchFunction.Arn
+        FrostArn: !GetAtt FrostFunction.Arn
+        PlanArn: !GetAtt PlanFunction.Arn
+        StaleArn: !GetAtt StaleFunction.Arn
+      Definition:
+        Comment: Fetch forecast, frost model, plan pump, publish. A failure keeps the last plan, marked stale.
+        StartAt: FetchForecast
+        States:
+          FetchForecast:
+            Type: Task
+            Resource: "${FetchArn}"
+            Retry:
+              - ErrorEquals:
+                  - ForecastUnavailable
+                  - Lambda.ServiceException
+                  - Lambda.TooManyRequestsException
+                  - Lambda.SdkClientException
+                IntervalSeconds: 30
+                MaxAttempts: 3
+                BackoffRate: 2
+            Catch:
+              - ErrorEquals:
+                  - States.ALL
+                ResultPath: $.error
+                Next: MarkStale
+            Next: FrostModel
+          FrostModel:
+            Type: Task
+            Resource: "${FrostArn}"
+            Catch:
+              - ErrorEquals:
+                  - States.ALL
+                ResultPath: $.error
+                Next: MarkStale
+            Next: PlanAndPublish
+          PlanAndPublish:
+            Type: Task
+            Resource: "${PlanArn}"
+            Catch:
+              - ErrorEquals:
+                  - States.ALL
+                ResultPath: $.error
+                Next: MarkStale
+            End: true
+          MarkStale:
+            Type: Task
+            Resource: "${StaleArn}"
+            Retry:
+              - ErrorEquals:
+                  - Lambda.ServiceException
+                  - Lambda.TooManyRequestsException
+                  - Lambda.SdkClientException
+                IntervalSeconds: 5
+                MaxAttempts: 3
+                BackoffRate: 2
+            Next: Failed
+          Failed:
+            Type: Fail
+            Error: PipelineFailed
+            Cause: No new plan tonight. The last good plan is kept and marked stale.
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref FetchFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref FrostFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref PlanFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref StaleFunction
+      Events:
+        Evening:
+          Type: ScheduleV2
+          Properties:
+            Description: 15:00 IST, then hourly to 23:00
+            ScheduleExpression: cron(0 15-23 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+            Input: '{"village_id": "kotputli", "mode": "live"}'
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the public API
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  StateMachineArn:
+    Value: !Ref Pipeline
+  TableName:
+    Value: !Ref Table
+  BucketName:
+    Value: !Ref Bucket
