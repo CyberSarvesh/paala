@@ -34,6 +34,9 @@ If it stops with an error, paste the whole output to Claude.
 5. Open the same address with `/farmer.html` added, on your phone. Check **आज रात** shows a date and a message.
    Then **अभ्यास**, press **सुनिए** (you should hear Hindi), press **बिजली चली गई**, and press **सुनिए** again.
 
+6. Check the satellite photo shows behind the coloured plots on both pages. The corner says which imagery is used.
+   If it is blank, tell Claude.
+
 ## 3. Sign out
 
 ```powershell
@@ -43,7 +46,7 @@ aws logout
 ## What it creates
 
 A DynamoDB table, a private S3 bucket, a public HTTP API, five Lambda functions, Amazon Polly speech, a Step Functions workflow,
-an hourly schedule from 15:00 to 23:00 IST, and the Amplify site. All are pay-per-use, so light use should cost very little.
+an hourly schedule from 15:00 to 23:00 IST, an Amazon Location map key (it ends up in the public page, and only allows map viewing), and the Amplify site. All are pay-per-use, so light use should cost very little.
 The API has no sign-in and is limited to 10 requests a second. Each visitor's power cut is stored for about a day.
 
 The table and bucket are kept if you delete the stack. To remove the rest later:

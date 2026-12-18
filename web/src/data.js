@@ -92,10 +92,12 @@ export function createLive({ apiUrl, fetchImpl = (...a) => fetch(...a), timeoutM
 
   const field = (village, fieldId) => call(`${base}/villages/${village}/fields/${fieldId}`);
 
+  const plan = async (village) => validatePlan(await call(`${base}/villages/${village}/plan`), village);
+
   async function powerCut(village, times) {
     const copy = copyOf(village);
     return validatePlan((await cut(copy, times)).plan, copy);
   }
 
-  return { powerCut, copyOf, cut, field };
+  return { powerCut, copyOf, cut, field, plan };
 }

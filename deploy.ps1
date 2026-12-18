@@ -82,8 +82,8 @@ try {
     $copy = 'sim-m2-x{0:x8}' -f (Get-Random -Maximum 2147483647)
     Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 25 -ErrorAction Stop `
         -Uri "$ApiUrl/villages/$copy/events?night=2023-01-15" | Out-Null
-    $f = Invoke-RestMethod -Uri "$ApiUrl/villages/$copy/fields/F23" -TimeoutSec 25 -ErrorAction Stop
-    if ($f.field.start_min -ne 452) { throw "F23's new turn should start at minute 452, got $($f.field.start_min)" }
+    $f = Invoke-RestMethod -Uri "$ApiUrl/villages/$copy/fields/F16" -TimeoutSec 25 -ErrorAction Stop
+    if ($f.field.start_min -ne 390) { throw "F16's new turn should start at minute 390, got $($f.field.start_min)" }
     if (-not $f.field.audio_url) { throw 'the API returned no audio link' }
     $clip = Invoke-WebRequest -UseBasicParsing -Uri $f.field.audio_url -TimeoutSec 25 -ErrorAction Stop
     if ($clip.RawContentLength -lt 1000) { throw 'the audio clip is empty' }
@@ -110,12 +110,30 @@ if (-not $SkipDeploy -and (Get-Date).Hour -ge 12) {
     else { Write-Warning 'No live plan yet. Check Step Functions in the console, or paste this to Claude.' }
 }
 
+if (-not $SkipDeploy) {
+    Write-Host "`n== Satellite photo from Amazon Location" -ForegroundColor Cyan
+    $allow = '{\"AllowActions\":[\"geo-maps:*\"],\"AllowResources\":[\"arn:aws:geo-maps:ap-south-1::provider/default\"]}'
+    # fails harmlessly when the key already exists
+    aws location create-key --region ap-south-1 --key-name paala-map --no-expiry --restrictions $allow 2>$null | Out-Null
+    $key = aws location describe-key --region ap-south-1 --key-name paala-map --query Key --output text
+    try {
+        if ($LASTEXITCODE -ne 0 -or -not $key) { throw 'could not create or read the map key' }
+        Invoke-RestMethod -TimeoutSec 25 -ErrorAction Stop `
+            -Uri "https://maps.geo.ap-south-1.amazonaws.com/v2/styles/Satellite/descriptor?key=$key" | Out-Null
+        $env:VITE_MAP_KEY = $key
+        Write-Host '  ok'
+    } catch {
+        Write-Warning "Using Esri imagery instead: $($_.Exception.Message). Paste this to Claude."
+    }
+}
+
 Write-Host "`n== Package the map" -ForegroundColor Cyan
 Set-Location (Join-Path $root 'web')
 $env:VITE_API_URL = $ApiUrl
 npm run build --silent
 $built = $LASTEXITCODE
 Remove-Item Env:VITE_API_URL
+if ($env:VITE_MAP_KEY) { Remove-Item Env:VITE_MAP_KEY }
 if ($built -ne 0) { throw 'Building the map failed.' }
 Set-Location $root
 & $python -c "import shutil; shutil.make_archive('paala-web', 'zip', 'web/dist')"

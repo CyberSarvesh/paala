@@ -4,7 +4,7 @@ import {
   initialState, reducer, planName, bigNumber, diffPlans, poweredAt, wateringAt,
   clock, modeLabel, inr, RULES, HORIZON_MIN,
 } from './state.js';
-import { STATUS, FROST_REPORT_URL, HEIGHT_EXAGGERATION, TEMP_STOPS, PLAY_STEP_MIN, PLAY_TICK_MS } from './config.js';
+import { STATUS, FROST_REPORT_URL, PLAY_STEP_MIN, PLAY_TICK_MS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const source = createSource({ base: `${import.meta.env.BASE_URL}data/` });
@@ -62,14 +62,9 @@ function renderLegend() {
     item.append(sw, ` ${s.word}`);
     lg.append(item);
   }
-  const grad = el('div', 'lg-grad');
-  grad.style.background = `linear-gradient(to right, ${TEMP_STOPS.map(([, c]) => c).join(', ')})`;
-  const scale = el('div', 'lg-scale');
-  scale.append(el('span', null, `${TEMP_STOPS[0][0]}°C`), el('span', null, `${TEMP_STOPS[TEMP_STOPS.length - 1][0]}°C`));
-  lg.append(el('div', 'lg-title', 'Field fill: temperature at slider time'), grad, scale);
-  lg.append(el('div', 'small', `Height exaggerated ×${HEIGHT_EXAGGERATION}`));
-  lg.append(el('div', 'small', 'Field shapes and farmer names are illustrative'));
-  lg.append(el('div', 'small', 'Terrain effect: assumption, not confirmed by our satellite test'));
+  lg.append(el('div', 'small', 'Outlines traced by eye from a satellite photo, not taken tonight'));
+  lg.append(el('div', 'small', 'Farmer names, crops and values are invented'));
+  lg.append(el('div', 'small', 'Colour shows what to do. Temperature differences between plots are not measured.'));
 }
 
 async function render() {
@@ -255,7 +250,7 @@ async function start() {
     const { createMap } = await import('./map.js');
     mapView = createMap($('map'), fields, (id) => lastPlan && mapView.focus(id, lastPlan));
   } catch (e) {
-    showError(`The 3D map could not start (${e.message}). The plan below is still correct.`);
+    showError(`The map could not start (${e.message}). The plan below is still correct.`);
   }
   await render();
 }

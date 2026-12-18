@@ -11,6 +11,23 @@ const params = new URLSearchParams(location.search);
 let view = params.get('view') === 'practice' ? 'practice' : 'live';
 let copy = null; // this visitor's practice village, once they have cut the power
 let latest = 0; // ignores answers that arrive after the farmer has moved on
+let fieldData = null;
+let miniMap = null;
+
+// The neighbourhood: every plot coloured by what its farmer should do. The page works without it.
+async function showNeighbours(village, mine, ticket) {
+  try {
+    const plan = await live.plan(village);
+    const { createMiniMap } = await import('./map.js');
+    if (ticket !== latest) return;
+    $('mapbox').hidden = false;
+    miniMap ||= createMiniMap($('minimap'), fieldData);
+    await miniMap.update(plan, mine);
+  } catch (e) {
+    console.error(e);
+    $('mapbox').hidden = true;
+  }
+}
 
 function showError(hindi, english) {
   $('card').dataset.tone = 'safe';
@@ -24,13 +41,14 @@ function showError(hindi, english) {
 async function show() {
   const ticket = ++latest;
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
-  $('cut').hidden = view !== 'practice';
+  $('cut').hidden = view !== 'practice' || !live;
   $('cut').disabled = false;
   $('cut-label').textContent = copy ? '↺ फिर से' : '⚡ बिजली चली गई';
   $('audio').pause();
   $('play').hidden = true;
   $('warn').hidden = true;
   $('source').textContent = '';
+  if (!miniMap) $('mapbox').hidden = true;
   if (!live) return showError('सेवा जुड़ी नहीं है', 'This build has no live service (VITE_API_URL is not set).');
   $('big').textContent = '…';
   try {
@@ -51,6 +69,8 @@ async function show() {
     $('source').textContent = view === 'live' ? `Open-Meteo forecast for ${answer.night}, planned on AWS` : 'Replanned on AWS';
     $('play').hidden = stale || !f.audio_url; // never read an old night aloud as "tonight"
     if (f.audio_url) $('audio').src = f.audio_url;
+    if (stale) $('mapbox').hidden = true; // an old night's colours must not pass for tonight's
+    else await showNeighbours(village, f.field_id, ticket);
   } catch (e) {
     if (ticket !== latest) return;
     if (view === 'live' && e.status === 404) showError('आज का पूर्वानुमान अभी नहीं आया', "Tonight's forecast is not in yet. It is made from 3 PM.");
@@ -72,10 +92,11 @@ async function cutPower() {
 }
 
 async function start() {
-  const fields = (await source.fields()).features.map((f) => f.properties);
+  fieldData = await source.fields();
+  const fields = fieldData.features.map((f) => f.properties);
   for (const p of fields) $('field').add(new Option(`${p.field_id} ${p.farmer.replace(' (fictional)', '')}`, p.field_id));
-  // F23 is the default: its pump turn moves when the power is cut
-  $('field').value = fields.some((p) => p.field_id === params.get('field')) ? params.get('field') : 'F23';
+  // F16 is the default: its pump turn moves when the power is cut
+  $('field').value = fields.some((p) => p.field_id === params.get('field')) ? params.get('field') : 'F16';
   $('field').addEventListener('change', show);
   for (const b of document.querySelectorAll('[data-view]')) {
     b.addEventListener('click', () => {

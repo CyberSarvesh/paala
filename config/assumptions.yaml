@@ -380,21 +380,6 @@ fields:
     unit: m
     note: Least gap between generated fields.
     source: ASSUMPTION
-  cluster_per_row:
-    value: 6
-    unit: fields
-    note: The 24 fields are laid in 4 rows round one pump, gap_m apart. Shapes are illustrative.
-    source: ASSUMPTION
-  cluster_row_height_m:
-    value: 45.0
-    unit: m
-    note: North to south size of each field; width follows from its area.
-    source: ASSUMPTION
-  cluster_search_step_m:
-    value: 10.0
-    unit: m
-    note: The pump goes at the spot nearest forecast.point where every field is wholly WorldCover cropland.
-    source: ASSUMPTION
   potato_share:
     value: 0.25
     unit: fraction

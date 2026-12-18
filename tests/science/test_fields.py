@@ -24,6 +24,25 @@ def shoelace(pts):
     return 0.5 * sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(pts, pts[1:]))
 
 
+def overlap(a, b):
+    """Separating axis test for two convex rings."""
+    for ring in (a, b):
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+            nx, ny = y2 - y1, x1 - x2
+            pa = [x * nx + y * ny for x, y in a]
+            pb = [x * nx + y * ny for x, y in b]
+            if max(pa) <= min(pb) or max(pb) <= min(pa):
+                return False
+    return True
+
+
+def test_fields_are_the_plots_traced_from_the_photo(fc):
+    traced = json.loads((PATH.parent / "traced_plots.json").read_text(encoding="utf-8"))
+    assert len(traced["plots"]) == 24
+    lat = [p[1] for f in fc["features"] for p in f["geometry"]["coordinates"][0]]
+    assert len({round(v, 7) for v in lat}) > 48, "traced edges are tilted, not a grid of rectangles"
+
+
 def bbox(ring):
     xs, ys = zip(*ring)
     return min(xs), min(ys), max(xs), max(ys)
@@ -54,11 +73,11 @@ def test_geometry_valid_area_and_no_overlap(fc):
         assert ring[0] == ring[-1] and len(ring) == 5
         a = shoelace(ring_m(ring, ring[0][1]))
         assert a > 0, "exterior ring must be counterclockwise (RFC 7946)"
-        assert 1500 <= a <= 2500
+        assert 1000 <= a <= 7000
         assert abs(a - f["properties"]["area_m2"]) <= 0.01 * a
-        boxes.append(bbox(ring))
-    for (a, b) in combinations(boxes, 2):
-        assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
+        boxes.append(ring)
+    for i, j in combinations(range(len(boxes)), 2):
+        assert not overlap(boxes[i], boxes[j]), (i + 1, j + 1)
 
 
 def test_one_connected_cluster_within_500_m_of_the_pump(fc):
@@ -76,7 +95,7 @@ def test_one_connected_cluster_within_500_m_of_the_pump(fc):
     while todo:
         i = todo.pop()
         for j in range(len(boxes)):
-            if j not in seen and gap(boxes[i], boxes[j]) <= 12:
+            if j not in seen and gap(boxes[i], boxes[j]) <= 30:   # a road runs between plots
                 seen.add(j)
                 todo.append(j)
     assert len(seen) == 24

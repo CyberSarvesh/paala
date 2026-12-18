@@ -23,6 +23,10 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .english { font-size: 15px; }
 .play { width: 100%; margin: 16px 0 8px; padding: 16px; font-size: 26px; font-weight: 700; background: #2f855a; }
 .text { text-align: left; margin-top: 10px; }
+.mapbox { font-size: 14px; text-align: center; }
+#minimap { height: 300px; border-radius: 14px; overflow: hidden; margin: 6px 0; }
+.pump { background: #0a1222; border: 2px solid #6bb0ff; border-radius: 10px; padding: 0 6px; font-size: 11px; font-weight: 700; }
+.key span { margin: 0 6px; white-space: nowrap; }
 .cut { padding: 14px; font-weight: 700; background: #5a3a12; border-color: #ffb347; }
 footer { font-size: 13px; text-align: center; }
 footer a { color: #6bb0ff; }

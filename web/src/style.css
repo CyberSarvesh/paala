@@ -75,8 +75,10 @@ h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; colo
 .lg-grad { height: 8px; border-radius: 3px; margin-top: 2px; }
 .lg-scale { display: flex; justify-content: space-between; color: var(--muted); }
 
-.marker { --c: #fff; background: rgba(7, 12, 23, 0.85); border: 2px solid var(--c); color: var(--text); border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.marker.watering { background: var(--c); color: #0a1222; transform: scale(1.15); }
+.pump { background: #0a1222; border: 2px solid #6bb0ff; color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 12px; font-weight: 700; }
+.marker { --c: #fff; background: rgba(7, 12, 23, 0.85); border: 2px solid var(--c); color: var(--text); border-radius: 10px; padding: 1px 6px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.marker.watering { background: var(--c); color: #0a1222; font-size: 13px; }
+.far .marker.st-COVER, .far .marker.st-SAFE { width: 12px; height: 12px; padding: 0; font-size: 0; border-radius: 50%; background: var(--c); }
 .pop { color: #0a1222; font-size: 0.85rem; }
 .pop p { margin: 0.4rem 0 0; }
 
