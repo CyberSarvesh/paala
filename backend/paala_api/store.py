@@ -60,6 +60,10 @@ class MemoryStore:
             return None
         return json.loads(json.dumps(self.items[(_pk(village), keys[-1])]))
 
+    def get_plan(self, village, night, version):
+        item = self.items.get((_pk(village), _plan_sk(night, version)))
+        return json.loads(json.dumps(item["plan"])) if item else None
+
     def put_plan(self, village, night, version, record):
         k = (_pk(village), _plan_sk(night, version))
         if k in self.items:
@@ -126,6 +130,11 @@ class DynamoStore:
                        stale=it.get("stale", {}).get("BOOL", False),
                        stale_reason=it.get("stale_reason", {}).get("S"),
                        stale_since=it.get("stale_since", {}).get("S"))
+
+    def get_plan(self, village, night, version):
+        item = self.db.get_item(TableName=self.table, Key=self._key(village, _plan_sk(night, version)),
+                                ConsistentRead=True).get("Item")
+        return json.loads(item["doc"]["S"])["plan"] if item else None
 
     def put_plan(self, village, night, version, record):
         item = self._item(village, _plan_sk(night, version), {

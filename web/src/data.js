@@ -74,17 +74,28 @@ export function createLive({ apiUrl, fetchImpl = (...a) => fetch(...a), timeoutM
   const base = apiUrl.replace(/\/+$/, '');
   const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('');
 
-  async function powerCut(village, { night, start, end }) {
-    const url = `${base}/villages/${village}-x${hex()}/events?night=${night}`;
-    const res = await fetchImpl(url, {
+  async function call(url, init = {}) {
+    const res = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) throw Object.assign(new Error(`Live service: HTTP ${res.status}`), { status: res.status });
+    return res.json();
+  }
+
+  const copyOf = (village) => `${village}-x${hex()}`;
+
+  // Sends a power cut to one village (normally a private copy) and returns the answer.
+  const cut = (village, { night, start, end }) =>
+    call(`${base}/villages/${village}/events?night=${night}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ type: 'power_cut', start_min: start, end_min: end }),
-      signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) throw new Error(`Live replan failed: HTTP ${res.status}`);
-    return validatePlan((await res.json()).plan, url);
+
+  const field = (village, fieldId) => call(`${base}/villages/${village}/fields/${fieldId}`);
+
+  async function powerCut(village, times) {
+    const copy = copyOf(village);
+    return validatePlan((await cut(copy, times)).plan, copy);
   }
 
-  return { powerCut };
+  return { powerCut, copyOf, cut, field };
 }

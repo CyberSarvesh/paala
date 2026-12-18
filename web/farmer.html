@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>पाला | Paala farmer page</title>
+  </head>
+  <body>
+    <main class="phone">
+      <header>
+        <div class="brand">पाला <span>Paala</span></div>
+        <div class="tabs" role="group" aria-label="कौन सी रात">
+          <button data-view="live" aria-pressed="true">आज रात<small>Tonight</small></button>
+          <button data-view="practice" aria-pressed="false">अभ्यास: पाले की रात<small>Practice frost night</small></button>
+        </div>
+        <label class="pick">आपका खेत
+          <select id="field"></select>
+        </label>
+      </header>
+
+      <p id="warn" class="warn" hidden></p>
+
+      <section id="card" class="card" aria-live="polite">
+        <div id="who" class="who"></div>
+        <div id="big" class="big">…</div>
+        <div id="english" class="english"></div>
+        <button id="play" class="play" hidden>🔊 सुनिए</button>
+        <p id="text" class="text"></p>
+      </section>
+
+      <button id="cut" class="cut" hidden>⚡ बिजली चली गई<small>Demo: power fails 11:00 PM to 12:30 AM</small></button>
+
+      <footer>
+        <p id="source"></p>
+        <p>प्रयोग के लिए अनुमान। नाम और खेत काल्पनिक हैं।<br />An experimental estimate. Names and fields are made up.</p>
+        <a href="./index.html">Control room</a>
+      </footer>
+    </main>
+    <audio id="audio" preload="none"></audio>
+    <script type="module" src="/src/farmer.js"></script>
+  </body>
+</html>

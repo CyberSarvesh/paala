@@ -142,6 +142,21 @@ forecast:
 
 # AWS backend constants (WO-05). Template values are checked against these by tests/backend/test_template.py.
 backend:
+  polly_voice:
+    value: Kajal
+    unit: Amazon Polly voice
+    note: Hindi voice for the farmer's message.
+    source: ASSUMPTION
+  polly_engine:
+    value: neural
+    unit: Polly engine
+    note: Engine for that voice.
+    source: ASSUMPTION
+  audio_url_seconds:
+    value: 3600
+    unit: s
+    note: How long a signed link to a voice clip works.
+    source: ASSUMPTION
   api_memory_mb:
     value: 1024
     unit: MB

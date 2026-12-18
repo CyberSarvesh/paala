@@ -146,3 +146,10 @@ def test_visitor_copies_are_deleted_by_dynamodb(tpl):
 
 def test_replan_lambda_has_room_to_answer_quickly(tpl):
     assert tpl["Resources"]["ApiFunction"]["Properties"]["MemorySize"] == config.get("backend", "api_memory_mb")
+
+
+def test_api_lambda_can_make_and_serve_voice_clips(tpl):
+    props = tpl["Resources"]["ApiFunction"]["Properties"]
+    assert "BUCKET_NAME" in props["Environment"]["Variables"]
+    text = str(props["Policies"])
+    assert "polly:SynthesizeSpeech" in text and "S3CrudPolicy" in text

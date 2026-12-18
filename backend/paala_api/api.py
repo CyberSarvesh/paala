@@ -10,6 +10,7 @@ log = logging.getLogger()
 log.setLevel(logging.INFO)
 MAX_BODY = config.get("backend", "max_body_bytes")
 _STORE = None
+_VOICE = None
 
 
 def _store():
@@ -21,6 +22,22 @@ def _store():
 
         _STORE = DynamoStore(os.environ["TABLE_NAME"], boto3.client("dynamodb"))
     return _STORE
+
+
+def _voice():
+    global _VOICE
+    if _VOICE is None:
+        import boto3
+        from botocore.config import Config
+
+        from paala_api.voice import Voice
+
+        region = os.environ["AWS_REGION"]
+        # the regional endpoint, so a signed audio link works straight away on a new bucket
+        s3 = boto3.client("s3", region_name=region, endpoint_url=f"https://s3.{region}.amazonaws.com",
+                          config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
+        _VOICE = Voice(boto3.client("polly"), s3, os.environ["BUCKET_NAME"])
+    return _VOICE
 
 
 def _reply(status, body):
@@ -44,7 +61,7 @@ def _body(event):
         raise service.BadRequest("body is not valid JSON") from None
 
 
-def dispatch(event, store):
+def dispatch(event, store, voice=None):
     route = event.get("routeKey", "")
     path = event.get("pathParameters") or {}
     query = event.get("queryStringParameters") or {}
@@ -52,7 +69,7 @@ def dispatch(event, store):
         if route == "GET /villages/{id}/plan":
             return _reply(200, service.get_plan(store, path.get("id"), query.get("night")))
         if route == "GET /villages/{id}/fields/{field_id}":
-            return _reply(200, service.get_field(store, path.get("id"), path.get("field_id"), query.get("night")))
+            return _reply(200, service.get_field(store, path.get("id"), path.get("field_id"), query.get("night"), voice))
         if route == "POST /villages/{id}/events":
             service.check_village(path.get("id"))
             return _reply(200, service.add_event(store, path.get("id"), query.get("night"), _body(event)))
@@ -65,4 +82,4 @@ def dispatch(event, store):
 
 
 def handler(event, context):
-    return dispatch(event, _store())
+    return dispatch(event, _store(), _voice())

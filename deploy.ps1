@@ -76,6 +76,35 @@ foreach ($i in 1..10) {
 Write-Host "  $passed of 10 worked"
 if ($passed -lt 10) { throw 'The live power cut is not reliable yet. Paste this output to Claude.' }
 
+Write-Host "`n== The farmer's Hindi voice" -ForegroundColor Cyan
+try {
+    $f = Invoke-RestMethod -Uri "$ApiUrl/villages/sim-m2-x00000000/fields/F23" -TimeoutSec 25 -ErrorAction Stop
+    if (-not $f.field.audio_url) { throw 'the API returned no audio link' }
+    $clip = Invoke-WebRequest -UseBasicParsing -Uri $f.field.audio_url -TimeoutSec 25 -ErrorAction Stop
+    if ($clip.RawContentLength -lt 1000) { throw 'the audio clip is empty' }
+    Write-Host "  ok, $($clip.RawContentLength) bytes of speech"
+} catch {
+    Write-Warning "No voice: $($_.Exception.Message). The page still shows the text. Paste this to Claude."
+}
+
+if (-not $SkipDeploy -and (Get-Date).Hour -ge 12) {
+    Write-Host "`n== Fetch tonight's real forecast now (otherwise it waits for the hourly run)" -ForegroundColor Cyan
+    $machine = aws cloudformation describe-stacks --stack-name paala --region ap-south-1 `
+        --query "Stacks[0].Outputs[?OutputKey=='StateMachineArn'].OutputValue" --output text
+    aws stepfunctions start-execution --state-machine-arn $machine --region ap-south-1 `
+        --input '{\"village_id\":\"kotputli\",\"mode\":\"live\"}' | Out-Null
+    $tonight = $false
+    foreach ($i in 1..20) {
+        Start-Sleep -Seconds 3
+        try {
+            $plan = Invoke-RestMethod -Uri "$ApiUrl/villages/kotputli/plan" -TimeoutSec 25 -ErrorAction Stop
+            if ($plan.mode -eq 'live' -and -not $plan.stale) { $tonight = $true; break }
+        } catch { }
+    }
+    if ($tonight) { Write-Host "  ok, live plan for $($plan.night)" }
+    else { Write-Warning 'No live plan yet. Check Step Functions in the console, or paste this to Claude.' }
+}
+
 Write-Host "`n== Package the map" -ForegroundColor Cyan
 Set-Location (Join-Path $root 'web')
 $env:VITE_API_URL = $ApiUrl
@@ -90,3 +119,4 @@ Assert-Ok 'Zipping the map'
 Write-Host "`nDONE." -ForegroundColor Green
 Write-Host "API:  $ApiUrl"
 Write-Host "Map:  $root\paala-web.zip  (upload this to Amplify, see DEPLOY.md)"
+Write-Host "Farmer page: add /farmer.html to the Amplify address"

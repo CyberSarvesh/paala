@@ -83,9 +83,18 @@ Resources:
       Description: GET plan, GET field, POST event (replan)
       Handler: paala_api.api.handler
       MemorySize: 1024
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref Bucket
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref Table
+        - S3CrudPolicy:
+            BucketName: !Ref Bucket
+        - Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: "*"
       Events:
         GetPlan:
           Type: HttpApi

@@ -31,6 +31,9 @@ If it stops with an error, paste the whole output to Claude.
 4. Open the address Amplify gives you. Pick **village low -2 C**, press **Power cut**, then **Reset** and **Power cut** again, a few times.
    Every press must say "Replanned live on AWS". If it says "This is the saved copy", tell Claude.
 
+5. Open the same address with `/farmer.html` added, on your phone. Check **आज रात** shows a date and a message.
+   Then **अभ्यास**, press **सुनिए** (you should hear Hindi), press **बिजली चली गई**, and press **सुनिए** again.
+
 ## 3. Sign out
 
 ```powershell
@@ -39,7 +42,7 @@ aws logout
 
 ## What it creates
 
-A DynamoDB table, a private S3 bucket, a public HTTP API, five Lambda functions, a Step Functions workflow,
+A DynamoDB table, a private S3 bucket, a public HTTP API, five Lambda functions, Amazon Polly speech, a Step Functions workflow,
 an hourly schedule from 15:00 to 23:00 IST, and the Amplify site. All are pay-per-use, so light use should cost very little.
 The API has no sign-in and is limited to 10 requests a second. Each visitor's power cut is stored for about a day.
 

@@ -1,0 +1,94 @@
+import './farmer.css';
+import { createSource, createLive } from './data.js';
+import { headline, liveNote } from './farmerview.js';
+
+const $ = (id) => document.getElementById(id);
+const PRACTICE = { village: 'sim-m2', night: '2023-01-15', start: 300, end: 390 }; // the control room's -2 C scenario
+const source = createSource({ base: `${import.meta.env.BASE_URL}data/` });
+const live = createLive({ apiUrl: import.meta.env.VITE_API_URL });
+
+const params = new URLSearchParams(location.search);
+let view = params.get('view') === 'practice' ? 'practice' : 'live';
+let copy = null; // this visitor's practice village, once they have cut the power
+let latest = 0; // ignores answers that arrive after the farmer has moved on
+
+function showError(hindi, english) {
+  $('card').dataset.tone = 'safe';
+  $('who').textContent = '';
+  $('big').textContent = hindi;
+  $('english').textContent = english;
+  $('text').textContent = '';
+  $('play').hidden = true;
+}
+
+async function show() {
+  const ticket = ++latest;
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  $('cut').hidden = view !== 'practice';
+  $('cut').disabled = copy !== null;
+  $('audio').pause();
+  $('play').hidden = true;
+  $('warn').hidden = true;
+  $('source').textContent = '';
+  if (!live) return showError('सेवा जुड़ी नहीं है', 'This build has no live service (VITE_API_URL is not set).');
+  $('big').textContent = '…';
+  try {
+    const village = view === 'live' ? 'kotputli' : copy || live.copyOf(PRACTICE.village);
+    const answer = await live.field(village, $('field').value);
+    if (ticket !== latest) return;
+    const note = view === 'live' ? liveNote(answer) : 'अभ्यास: यह आज की रात नहीं है। Practice night with made-up temperatures, not tonight.';
+    const stale = view === 'live' && note !== null;
+    const f = answer.field;
+    const h = headline(f);
+    $('card').dataset.tone = h.tone;
+    $('who').textContent = `${f.farmer || ''} · ${f.field_id}`;
+    $('big').textContent = h.big;
+    $('english').textContent = h.english;
+    $('text').textContent = f.message_hi;
+    $('warn').hidden = !note;
+    $('warn').textContent = note || '';
+    $('source').textContent = view === 'live' ? `Open-Meteo forecast for ${answer.night}, planned on AWS` : 'Replanned on AWS';
+    $('play').hidden = stale || !f.audio_url; // never read an old night aloud as "tonight"
+    if (f.audio_url) $('audio').src = f.audio_url;
+  } catch (e) {
+    if (ticket !== latest) return;
+    if (view === 'live' && e.status === 404) showError('आज का पूर्वानुमान अभी नहीं आया', "Tonight's forecast is not in yet. It is made from 3 PM.");
+    else showError('अभी जानकारी नहीं मिली', `Could not reach the service (${e.message}). Try again.`);
+  }
+}
+
+async function cutPower() {
+  $('cut').disabled = true;
+  const mine = live.copyOf(PRACTICE.village);
+  try {
+    await live.cut(mine, PRACTICE);
+    copy = mine;
+  } catch (e) {
+    $('cut').disabled = false;
+    return showError('अभी जानकारी नहीं मिली', `Could not replan (${e.message}). Try again.`);
+  }
+  await show();
+}
+
+async function start() {
+  const fields = (await source.fields()).features.map((f) => f.properties);
+  for (const p of fields) $('field').add(new Option(`${p.field_id} ${p.farmer.replace(' (fictional)', '')}`, p.field_id));
+  // F23 is the default: its pump turn moves when the power is cut
+  $('field').value = fields.some((p) => p.field_id === params.get('field')) ? params.get('field') : 'F23';
+  $('field').addEventListener('change', show);
+  for (const b of document.querySelectorAll('[data-view]')) {
+    b.addEventListener('click', () => {
+      view = b.dataset.view;
+      copy = null;
+      show();
+    });
+  }
+  $('cut').addEventListener('click', cutPower);
+  $('play').addEventListener('click', () => {
+    $('audio').currentTime = 0;
+    $('audio').play().catch(() => ($('source').textContent = 'Sound could not play; the message is written above.'));
+  });
+  await show();
+}
+
+start().catch((e) => showError('पेज नहीं खुल पाया', e.message));

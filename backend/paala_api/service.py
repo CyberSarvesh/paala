@@ -16,6 +16,7 @@ from datetime import date
 from planner import config
 from planner.plan import build_plan
 from paala_api import villages
+from paala_api.messages import message
 from paala_api.store import Conflict
 
 HORIZON = config.get("pump", "horizon_min")
@@ -138,7 +139,7 @@ def get_plan(store, village, night=None):
     return _view(_load(store, check_village(village), check_night(night)))
 
 
-def get_field(store, village, field_id, night=None):
+def get_field(store, village, field_id, night=None, voice=None):
     rec = _load(store, check_village(village), check_night(night))
     check_field_id(field_id)
     entry = next((f for f in rec["plan"]["fields"] if f["field_id"] == field_id), None)
@@ -150,6 +151,12 @@ def get_field(store, village, field_id, night=None):
     if view["stale"]:
         meta.update(stale_reason=view["stale_reason"], stale_since=view["stale_since"])
     field = {**{k: props[k] for k in ("farmer", "crop", "area_m2") if k in props}, **entry}
+    previous = None
+    if view["reason"] == "power_cut":
+        before = store.get_plan(village, view["night"], view["version"] - 1)
+        previous = next((f for f in (before or {}).get("fields", []) if f["field_id"] == field_id), None)
+    text = message(entry, props, view["windows"], previous)
+    field.update(message_hi=text, audio_url=voice(text) if voice else None)
     return {**meta, "field": field}
 
 

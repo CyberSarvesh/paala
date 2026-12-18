@@ -36,6 +36,8 @@ class Handler(BaseHTTPRequestHandler):
         route, params = url.path, {}
         if len(parts) == 3 and parts[0] == "villages" and parts[2] in ("plan", "events"):
             route, params = f"/villages/{{id}}/{parts[2]}", {"id": parts[1]}
+        elif len(parts) == 4 and parts[0] == "villages" and parts[2] == "fields":
+            route, params = "/villages/{id}/fields/{field_id}", {"id": parts[1], "field_id": parts[3]}
         length = int(self.headers.get("content-length") or 0)
         event = {"routeKey": f"{self.command} {route}", "pathParameters": params,
                  "queryStringParameters": dict(parse_qsl(url.query)) or None,
