@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(__file__).resolve().parent / "paala_api" / "seed" / "demo.json"
+SCENARIOS_OUT = OUT.with_name("scenarios.json")
 
 
 def seed():
@@ -28,7 +29,19 @@ def seed():
             "fields": FIXTURE_FIELDS, "temps": FIXTURE_TEMPS, "plan": plan}
 
 
+def scenario_seeds():
+    """The map's labelled scenarios, so the live power cut replans exactly what the map shows."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from planner import scenarios
+
+    return {entry["village"]: {"fields": fields, "temps": temps, "plan": before}
+            for entry, fields, temps, before, _ in scenarios.cases()}
+
+
 if __name__ == "__main__":
+    SCENARIOS_OUT.write_text(json.dumps(scenario_seeds(), ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {SCENARIOS_OUT}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(seed(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {OUT}")

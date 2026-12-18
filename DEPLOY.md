@@ -1,0 +1,56 @@
+# Deploying Paala
+
+About 10 minutes.
+
+## 0. Budget alert first
+
+In the AWS console: Billing and Cost Management, Budgets, Create budget, monthly cost, $10.
+
+## 1. Sign in and run the script
+
+```powershell
+cd C:\Users\User\OneDrive\Desktop\Paala
+```
+
+```powershell
+aws login
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy.ps1
+```
+
+Answer `y` when it shows the list of changes. It ends with `10 of 10 worked` and `DONE`.
+If it stops with an error, paste the whole output to Claude.
+
+## 2. Put the map online
+
+1. Open https://ap-south-1.console.aws.amazon.com/amplify/apps
+2. **Create new app**, then **Deploy without Git**.
+3. Name it `paala`, branch `main`, and drag in `paala-web.zip` from the project folder.
+4. Open the address Amplify gives you. Pick **village low -2 C**, press **Power cut**, then **Reset** and **Power cut** again, a few times.
+   Every press must say "Replanned live on AWS". If it says "This is the saved copy", tell Claude.
+
+## 3. Sign out
+
+```powershell
+aws logout
+```
+
+## What it creates
+
+A DynamoDB table, a private S3 bucket, a public HTTP API, five Lambda functions, a Step Functions workflow,
+an hourly schedule from 15:00 to 23:00 IST, and the Amplify site. All are pay-per-use, so light use should cost very little.
+The API has no sign-in and is limited to 10 requests a second. Each visitor's power cut is stored for about a day.
+
+The table and bucket are kept if you delete the stack. To remove the rest later:
+
+```powershell
+sam delete --stack-name paala
+```
+
+The old hello-world stack can go any time:
+
+```powershell
+sam delete --stack-name paala-hello
+```

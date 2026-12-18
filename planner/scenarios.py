@@ -26,9 +26,15 @@ def observed_minimum():
     return round(sum(float(r["station_min_c"]) for r in nearest) / len(nearest), 1)
 
 
-def export(out):
-    out = Path(out)
-    out.mkdir(parents=True, exist_ok=True)
+def village_id(kind, level):
+    """The id the live API knows this scenario by (backend/paala_api/seed/scenarios.json)."""
+    if kind != "what_if":
+        return f"sim-{kind}"
+    return f"sim-m{-level}" if level < 0 else f"sim-p{level}" if level else "sim-0"
+
+
+def cases():
+    """Every scenario the map offers: its index entry, temperatures, and the plans before and after the cut."""
     source = ROOT / "data" / "village" / "fields.geojson"
     fields = [f["properties"] for f in json.loads(source.read_text(encoding="utf-8"))["features"]]
     df = forecast.fetch(*POINT, NIGHT, "replay")
@@ -36,25 +42,33 @@ def export(out):
     weight = frost.pooling_weight([f["height_m"] for f in fields])
     base = frost.field_temps(df["temperature_2m"].to_numpy(float), stab, weight)
 
-    index = []
     hindsight = observed_minimum()
     for level in [LEVELS[0], "hindsight", *LEVELS[1:]]:
         kind = "hindsight" if level == "hindsight" else "forecast" if level is None else "what_if"
         level = hindsight if level == "hindsight" else level
-        temps = base if level is None else base + (level - base.min(axis=0).mean())
+        temps = (base if level is None else base + (level - base.min(axis=0).mean())).tolist()
         key = kind if kind != "what_if" else f"level_{level}"
-        common = dict(village_id="kotputli", night=NIGHT, mode="replay")
-        before = build_plan(fields, temps.tolist(), [(0, 750)], "scheduled", version=1, **common)
-        after = build_plan(
-            fields, temps.tolist(), CUT, "power_cut", version=2, now_min=300, prior_plan=before, **common
-        )
-        for name, plan in (("before", before), ("after", after)):
-            (out / f"{key}_{name}.json").write_text(json.dumps(plan), encoding="utf-8")
+        village = village_id(kind, level)
+        common = dict(village_id=village, night=NIGHT, mode="replay")
+        before = build_plan(fields, temps, [(0, 750)], "scheduled", version=1, **common)
+        after = build_plan(fields, temps, CUT, "power_cut", version=2, now_min=300, prior_plan=before, **common)
         label = {"forecast": "Archived forecast", "hindsight": "Hindsight: matched to the observed minimum (not a forecast)",
                  "what_if": f"Scenario: village low {level} C"}[kind]
-        index.append({"kind": kind, "level_c": level, "label": label, "before": f"{key}_before.json", "after": f"{key}_after.json"})
+        entry = {"kind": kind, "level_c": level, "label": label, "village": village,
+                 "before": f"{key}_before.json", "after": f"{key}_after.json"}
+        yield entry, fields, temps, before, after
+
+
+def export(out):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    index = []
+    for entry, _, _, before, after in cases():
+        for name, plan in (("before", before), ("after", after)):
+            (out / entry[name]).write_text(json.dumps(plan), encoding="utf-8")
+        index.append(entry)
     (out / "index.json").write_text(json.dumps({"night": NIGHT, "scenarios": index}, indent=1), encoding="utf-8")
-    shutil.copyfile(source, out / "fields.geojson")
+    shutil.copyfile(ROOT / "data" / "village" / "fields.geojson", out / "fields.geojson")
 
 
 if __name__ == "__main__":

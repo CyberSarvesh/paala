@@ -142,6 +142,16 @@ forecast:
 
 # AWS backend constants (WO-05). Template values are checked against these by tests/backend/test_template.py.
 backend:
+  api_memory_mb:
+    value: 1024
+    unit: MB
+    note: More memory means more CPU, so a replan answers quickly. Set in backend/template.yaml.
+    source: ASSUMPTION
+  visitor_copy_seconds:
+    value: 86400
+    unit: s
+    note: How long a visitor's copy of a scenario is kept before DynamoDB deletes it.
+    source: ASSUMPTION
   schedule_cron:
     value: cron(0 15-23 * * ? *)
     unit: EventBridge Scheduler cron

@@ -66,3 +66,25 @@ export function createSource({ base = 'data/', fetchImpl = (...a) => fetch(...a)
     plan: (file) => getJson(file, validatePlan),
   };
 }
+
+// The live API on AWS, used for the power cut. null when the build has no VITE_API_URL.
+// Each call replans a new private copy of the scenario, so one visitor's cut never affects another's.
+export function createLive({ apiUrl, fetchImpl = (...a) => fetch(...a), timeoutMs = 20000 } = {}) {
+  if (!apiUrl) return null;
+  const base = apiUrl.replace(/\/+$/, '');
+  const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+  async function powerCut(village, { night, start, end }) {
+    const url = `${base}/villages/${village}-x${hex()}/events?night=${night}`;
+    const res = await fetchImpl(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'power_cut', start_min: start, end_min: end }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw new Error(`Live replan failed: HTTP ${res.status}`);
+    return validatePlan((await res.json()).plan, url);
+  }
+
+  return { powerCut };
+}

@@ -12,8 +12,11 @@ A record is {"plan", "temps", "now_min", "stale", "stale_reason", "stale_since"}
 unrounded hours x fields temperatures, kept so a replan uses the same numbers as the first plan.
 """
 import json
+import time
 
 from botocore.exceptions import ClientError
+
+from paala_api import villages
 
 
 class Conflict(Exception):
@@ -85,9 +88,16 @@ class MemoryStore:
 class DynamoStore:
     """Low-level DynamoDB client calls only, so no Decimal conversion is needed."""
 
-    def __init__(self, table, client):
+    def __init__(self, table, client, clock=time.time):
         self.table = table
         self.db = client
+        self.clock = clock
+
+    def _item(self, village, sk, attributes):
+        item = {**self._key(village, sk), **attributes}
+        if villages.is_copy(village):   # DynamoDB deletes visitor copies after a day
+            item["expires"] = {"N": str(int(self.clock()) + villages.COPY_SECONDS)}
+        return item
 
     def _key(self, village, sk):
         return {"pk": {"S": _pk(village)}, "sk": {"S": sk}}
@@ -98,8 +108,7 @@ class DynamoStore:
         return json.loads(item["doc"]["S"]) if item else None
 
     def put_fields(self, village, fields):
-        self.db.put_item(TableName=self.table, Item={**self._key(village, "FIELDS"),
-                                                     "doc": {"S": json.dumps(fields)}})
+        self.db.put_item(TableName=self.table, Item=self._item(village, "FIELDS", {"doc": {"S": json.dumps(fields)}}))
 
     def latest_plan(self, village, night=None):
         prefix = f"NIGHT#{night}#PLAN#" if night else "NIGHT#"
@@ -119,10 +128,10 @@ class DynamoStore:
                        stale_since=it.get("stale_since", {}).get("S"))
 
     def put_plan(self, village, night, version, record):
-        item = {**self._key(village, _plan_sk(night, version)),
-                "doc": {"S": json.dumps({"plan": record["plan"], "temps": record["temps"]})},
-                "now_min": {"N": str(int(record["now_min"]))},
-                "stale": {"BOOL": bool(record.get("stale", False))}}
+        item = self._item(village, _plan_sk(night, version), {
+            "doc": {"S": json.dumps({"plan": record["plan"], "temps": record["temps"]})},
+            "now_min": {"N": str(int(record["now_min"]))},
+            "stale": {"BOOL": bool(record.get("stale", False))}})
         try:
             self.db.put_item(TableName=self.table, Item=item, ConditionExpression="attribute_not_exists(sk)")
         except ClientError as e:
@@ -131,7 +140,7 @@ class DynamoStore:
             raise
 
     def put_event(self, village, night, key, event):
-        item = {**self._key(village, _event_sk(night, key)), "doc": {"S": json.dumps(event)}}
+        item = self._item(village, _event_sk(night, key), {"doc": {"S": json.dumps(event)}})
         try:
             self.db.put_item(TableName=self.table, Item=item, ConditionExpression="attribute_not_exists(sk)")
             return True

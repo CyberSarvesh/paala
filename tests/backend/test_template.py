@@ -137,3 +137,12 @@ def test_bundle_contains_planner_config_and_frost_and_imports(tmp_path):
     path, n = res.stdout.split()
     assert Path(path).resolve() == (out / "config" / "assumptions.yaml").resolve()
     assert n == "24"
+
+
+def test_visitor_copies_are_deleted_by_dynamodb(tpl):
+    spec = tpl["Resources"]["Table"]["Properties"]["TimeToLiveSpecification"]
+    assert spec == {"AttributeName": "expires", "Enabled": True}
+
+
+def test_replan_lambda_has_room_to_answer_quickly(tpl):
+    assert tpl["Resources"]["ApiFunction"]["Properties"]["MemorySize"] == config.get("backend", "api_memory_mb")

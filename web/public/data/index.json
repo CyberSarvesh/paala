@@ -5,6 +5,7 @@
    "kind": "forecast",
    "level_c": null,
    "label": "Archived forecast",
+   "village": "sim-forecast",
    "before": "forecast_before.json",
    "after": "forecast_after.json"
   },
@@ -12,6 +13,7 @@
    "kind": "hindsight",
    "level_c": 1.5,
    "label": "Hindsight: matched to the observed minimum (not a forecast)",
+   "village": "sim-hindsight",
    "before": "hindsight_before.json",
    "after": "hindsight_after.json"
   },
@@ -19,6 +21,7 @@
    "kind": "what_if",
    "level_c": 1,
    "label": "Scenario: village low 1 C",
+   "village": "sim-p1",
    "before": "level_1_before.json",
    "after": "level_1_after.json"
   },
@@ -26,6 +29,7 @@
    "kind": "what_if",
    "level_c": 0,
    "label": "Scenario: village low 0 C",
+   "village": "sim-0",
    "before": "level_0_before.json",
    "after": "level_0_after.json"
   },
@@ -33,6 +37,7 @@
    "kind": "what_if",
    "level_c": -1,
    "label": "Scenario: village low -1 C",
+   "village": "sim-m1",
    "before": "level_-1_before.json",
    "after": "level_-1_after.json"
   },
@@ -40,6 +45,7 @@
    "kind": "what_if",
    "level_c": -2,
    "label": "Scenario: village low -2 C",
+   "village": "sim-m2",
    "before": "level_-2_before.json",
    "after": "level_-2_after.json"
   },
@@ -47,6 +53,7 @@
    "kind": "what_if",
    "level_c": -3,
    "label": "Scenario: village low -3 C",
+   "village": "sim-m3",
    "before": "level_-3_before.json",
    "after": "level_-3_after.json"
   },
@@ -54,6 +61,7 @@
    "kind": "what_if",
    "level_c": -4,
    "label": "Scenario: village low -4 C",
+   "village": "sim-m4",
    "before": "level_-4_before.json",
    "after": "level_-4_after.json"
   }

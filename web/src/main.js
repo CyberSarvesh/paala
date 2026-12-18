@@ -1,5 +1,5 @@
 import './style.css';
-import { createSource } from './data.js';
+import { createSource, createLive } from './data.js';
 import {
   initialState, reducer, planName, bigNumber, diffPlans, poweredAt, wateringAt,
   clock, modeLabel, inr, RULES, HORIZON_MIN,
@@ -8,6 +8,9 @@ import { STATUS, FROST_REPORT_URL, HEIGHT_EXAGGERATION, TEMP_STOPS, PLAY_STEP_MI
 
 const $ = (id) => document.getElementById(id);
 const source = createSource({ base: `${import.meta.env.BASE_URL}data/` });
+const live = createLive({ apiUrl: import.meta.env.VITE_API_URL });
+const where = /\.amazonaws\.com/.test(import.meta.env.VITE_API_URL || '') ? 'on AWS' : 'by a local test API';
+let cutResult = null; // { scenario, plan, message } for the power cut on screen
 
 let index, fields, state, step, mapView = null, playing = null, renderToken = 0, lastPlan = null;
 
@@ -75,7 +78,8 @@ async function render() {
   let plan, before, after;
   try {
     [before, after] = await Promise.all([source.plan(scen.before), source.plan(scen.after)]);
-    plan = await source.plan(planName(index, state));
+    if (cutResult && cutResult.scenario === state.scenario && cutResult.plan) after = cutResult.plan;
+    plan = state.cut ? after : await source.plan(planName(index, state));
   } catch (e) {
     showError(`${e.message}. Nothing is shown for this scenario.`);
     return;
@@ -109,6 +113,8 @@ async function render() {
   $('rule-name').textContent = `by ${RULES[state.rule].label}`;
   for (const b of document.querySelectorAll('[data-rule]')) b.setAttribute('aria-pressed', String(b.dataset.rule === state.rule));
   $('cut-flag').hidden = !state.cut;
+  $('cut-source').hidden = !state.cut;
+  $('cut-source').textContent = state.cut && cutResult ? cutResult.message : '';
 
   // buttons
   $('cut').textContent = `⚡ Power cut ${cutLabel(after)}`;
@@ -177,6 +183,31 @@ function dispatch(action) {
   render();
 }
 
+// The cut is replanned by the AWS API when there is one. The saved copy is used otherwise, and says so.
+async function powerCut() {
+  const scenario = state.scenario;
+  const scen = index.scenarios[scenario];
+  const button = $('cut');
+  let result = { scenario, plan: null, message: 'Saved copy of the replan (this build has no live API)' };
+  if (live) {
+    button.disabled = true;
+    button.textContent = 'Replanning on AWS…';
+    try {
+      const after = await source.plan(scen.after);
+      const t0 = performance.now();
+      const plan = await live.powerCut(scen.village, {
+        night: after.night, start: after.windows[0][1], end: after.windows[1][0],
+      });
+      result = { scenario, plan, message: `Replanned live ${where} in ${((performance.now() - t0) / 1000).toFixed(1)} s` };
+    } catch (e) {
+      result.message = `The live API did not answer (${e.message}). This is the saved copy.`;
+    }
+  }
+  if (state.scenario !== scenario) return render();
+  cutResult = result;
+  dispatch({ type: 'cut' });
+}
+
 function stopPlay() {
   if (playing) clearInterval(playing);
   playing = null;
@@ -188,9 +219,12 @@ function wire() {
   const sel = $('scenario');
   index.scenarios.forEach((s, i) => sel.append(new Option(s.label, String(i))));
   sel.value = String(state.scenario);
-  sel.addEventListener('change', () => dispatch({ type: 'scenario', index: Number(sel.value) }));
+  sel.addEventListener('change', () => {
+    dispatch({ type: 'reset' });
+    dispatch({ type: 'scenario', index: Number(sel.value) });
+  });
   for (const b of document.querySelectorAll('[data-rule]')) b.addEventListener('click', () => dispatch({ type: 'rule', rule: b.dataset.rule }));
-  $('cut').addEventListener('click', () => dispatch({ type: 'cut' }));
+  $('cut').addEventListener('click', powerCut);
   $('reset').addEventListener('click', () => dispatch({ type: 'reset' }));
   $('slider').addEventListener('input', (e) => { stopPlay(); dispatch({ type: 'minute', minute: Number(e.target.value) }); });
   $('play').addEventListener('click', () => {
