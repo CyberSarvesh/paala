@@ -46,9 +46,9 @@ def test_field_answer_carries_the_message_and_audio(store):
     said = []
     voice = lambda text: said.append(text) or "https://audio.example/a.mp3"
     village = "sim-m2-x0a1b2c3d"
-    before = service.get_field(store, village, "F16", NIGHT, voice=voice)["field"]
+    before = service.get_field(store, village, "F21", NIGHT, voice=voice)["field"]
     service.add_event(store, village, NIGHT, CUT)
-    after = service.get_field(store, village, "F16", NIGHT, voice=voice)["field"]
+    after = service.get_field(store, village, "F21", NIGHT, voice=voice)["field"]
     assert after["audio_url"] == "https://audio.example/a.mp3"
     assert [before["message_hi"], after["message_hi"]] == said
     assert "पानी की बारी" in before["message_hi"] and "नई बारी" in after["message_hi"]

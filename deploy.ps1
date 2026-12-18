@@ -4,6 +4,7 @@
 # Rehearsal with no AWS:  -SkipDeploy -ApiUrl http://127.0.0.1:8787   (backend\local_api.py running)
 param(
     [switch]$SkipDeploy,
+    [switch]$NoMapKey,   # use Esri imagery, the photo the plot outlines were traced on
     [string]$ApiUrl
 )
 # Not 'Stop': sam writes progress to stderr, which must not end the script. Exit codes are checked instead.
@@ -82,8 +83,8 @@ try {
     $copy = 'sim-m2-x{0:x8}' -f (Get-Random -Maximum 2147483647)
     Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 25 -ErrorAction Stop `
         -Uri "$ApiUrl/villages/$copy/events?night=2023-01-15" | Out-Null
-    $f = Invoke-RestMethod -Uri "$ApiUrl/villages/$copy/fields/F16" -TimeoutSec 25 -ErrorAction Stop
-    if ($f.field.start_min -ne 390) { throw "F16's new turn should start at minute 390, got $($f.field.start_min)" }
+    $f = Invoke-RestMethod -Uri "$ApiUrl/villages/$copy/fields/F21" -TimeoutSec 25 -ErrorAction Stop
+    if ($f.field.start_min -ne 469) { throw "F21's new turn should start at minute 469, got $($f.field.start_min)" }
     if (-not $f.field.audio_url) { throw 'the API returned no audio link' }
     $clip = Invoke-WebRequest -UseBasicParsing -Uri $f.field.audio_url -TimeoutSec 25 -ErrorAction Stop
     if ($clip.RawContentLength -lt 1000) { throw 'the audio clip is empty' }
@@ -110,7 +111,7 @@ if (-not $SkipDeploy -and (Get-Date).Hour -ge 12) {
     else { Write-Warning 'No live plan yet. Check Step Functions in the console, or paste this to Claude.' }
 }
 
-if (-not $SkipDeploy) {
+if (-not $SkipDeploy -and -not $NoMapKey) {
     Write-Host "`n== Satellite photo from Amazon Location" -ForegroundColor Cyan
     $allow = '{\"AllowActions\":[\"geo-maps:*\"],\"AllowResources\":[\"arn:aws:geo-maps:ap-south-1::provider/default\"]}'
     # fails harmlessly when the key already exists
@@ -118,8 +119,13 @@ if (-not $SkipDeploy) {
     $key = aws location describe-key --region ap-south-1 --key-name paala-map --query Key --output text
     try {
         if ($LASTEXITCODE -ne 0 -or -not $key) { throw 'could not create or read the map key' }
-        Invoke-RestMethod -TimeoutSec 25 -ErrorAction Stop `
-            -Uri "https://maps.geo.ap-south-1.amazonaws.com/v2/styles/Satellite/descriptor?key=$key" | Out-Null
+        $style = Invoke-RestMethod -TimeoutSec 25 -ErrorAction Stop `
+            -Uri "https://maps.geo.ap-south-1.amazonaws.com/v2/styles/Satellite/descriptor?key=$key"
+        # fetch one real tile over the village: the style can load while the tiles are refused
+        $source = @($style.sources.PSObject.Properties.Value)[0]
+        if (-not $source.tiles) { $source = Invoke-RestMethod -TimeoutSec 25 -ErrorAction Stop -Uri $source.url }
+        $tile = $source.tiles[0].Replace('{z}', '16').Replace('{x}', '46645').Replace('{y}', '27521')
+        Invoke-WebRequest -UseBasicParsing -TimeoutSec 25 -ErrorAction Stop -Uri $tile | Out-Null
         $env:VITE_MAP_KEY = $key
         Write-Host '  ok'
     } catch {

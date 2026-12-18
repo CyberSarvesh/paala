@@ -22,7 +22,7 @@ function newMap(el, fields, options) {
     if (fields.pump_lonlat) {
       const pump = document.createElement('div');
       pump.className = 'pump';
-      pump.textContent = '💧 Pump';
+      pump.textContent = '💧 Pump (assumed)';
       new maplibregl.Marker({ element: pump }).setLngLat(fields.pump_lonlat).addTo(map);
     }
     resolve();

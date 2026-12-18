@@ -34,8 +34,9 @@ If it stops with an error, paste the whole output to Claude.
 5. Open the same address with `/farmer.html` added, on your phone. Check **आज रात** shows a date and a message.
    Then **अभ्यास**, press **सुनिए** (you should hear Hindi), press **बिजली चली गई**, and press **सुनिए** again.
 
-6. Check the satellite photo shows behind the coloured plots on both pages. The corner says which imagery is used.
-   If it is blank, tell Claude.
+6. Zoom in on both pages. The coloured outlines should sit on the field edges in the photo.
+   If the photo is blank or the outlines are shifted, run the script again with `-NoMapKey` added and upload the new zip:
+   `powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -NoMapKey`
 
 ## 3. Sign out
 

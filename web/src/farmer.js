@@ -95,8 +95,8 @@ async function start() {
   fieldData = await source.fields();
   const fields = fieldData.features.map((f) => f.properties);
   for (const p of fields) $('field').add(new Option(`${p.field_id} ${p.farmer.replace(' (fictional)', '')}`, p.field_id));
-  // F16 is the default: its pump turn moves when the power is cut
-  $('field').value = fields.some((p) => p.field_id === params.get('field')) ? params.get('field') : 'F16';
+  // F21 is the default: its turn falls inside the power cut, so it moves
+  $('field').value = fields.some((p) => p.field_id === params.get('field')) ? params.get('field') : 'F21';
   $('field').addEventListener('change', show);
   for (const b of document.querySelectorAll('[data-view]')) {
     b.addEventListener('click', () => {

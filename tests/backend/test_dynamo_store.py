@@ -116,5 +116,5 @@ def test_farmer_hears_the_new_turn_after_a_cut_on_dynamo(db):
     from paala_api import service
 
     service.add_event(db, "sim-m2-x0a1b2c3d", "2023-01-15", {"type": "power_cut", "start_min": 300, "end_min": 390})
-    field = service.get_field(db, "sim-m2-x0a1b2c3d", "F16")["field"]
-    assert field["start_min"] == 390 and "नई बारी" in field["message_hi"]
+    field = service.get_field(db, "sim-m2-x0a1b2c3d", "F21")["field"]
+    assert field["start_min"] == 469 and "नई बारी" in field["message_hi"]
