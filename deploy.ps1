@@ -78,7 +78,12 @@ if ($passed -lt 10) { throw 'The live power cut is not reliable yet. Paste this 
 
 Write-Host "`n== The farmer's Hindi voice" -ForegroundColor Cyan
 try {
-    $f = Invoke-RestMethod -Uri "$ApiUrl/villages/sim-m2-x00000000/fields/F23" -TimeoutSec 25 -ErrorAction Stop
+    # cut a fresh copy first, so this checks the line spoken AFTER the power cut
+    $copy = 'sim-m2-x{0:x8}' -f (Get-Random -Maximum 2147483647)
+    Invoke-RestMethod -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 25 -ErrorAction Stop `
+        -Uri "$ApiUrl/villages/$copy/events?night=2023-01-15" | Out-Null
+    $f = Invoke-RestMethod -Uri "$ApiUrl/villages/$copy/fields/F23" -TimeoutSec 25 -ErrorAction Stop
+    if ($f.field.start_min -ne 452) { throw "F23's new turn should start at minute 452, got $($f.field.start_min)" }
     if (-not $f.field.audio_url) { throw 'the API returned no audio link' }
     $clip = Invoke-WebRequest -UseBasicParsing -Uri $f.field.audio_url -TimeoutSec 25 -ErrorAction Stop
     if ($clip.RawContentLength -lt 1000) { throw 'the audio clip is empty' }

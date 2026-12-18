@@ -25,7 +25,8 @@ async function show() {
   const ticket = ++latest;
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
   $('cut').hidden = view !== 'practice';
-  $('cut').disabled = copy !== null;
+  $('cut').disabled = false;
+  $('cut-label').textContent = copy ? '↺ फिर से' : '⚡ बिजली चली गई';
   $('audio').pause();
   $('play').hidden = true;
   $('warn').hidden = true;
@@ -83,7 +84,11 @@ async function start() {
       show();
     });
   }
-  $('cut').addEventListener('click', cutPower);
+  $('cut').addEventListener('click', () => {
+    if (!copy) return cutPower();
+    copy = null; // back to before the cut, ready to press again
+    show();
+  });
   $('play').addEventListener('click', () => {
     $('audio').currentTime = 0;
     $('audio').play().catch(() => ($('source').textContent = 'Sound could not play; the message is written above.'));

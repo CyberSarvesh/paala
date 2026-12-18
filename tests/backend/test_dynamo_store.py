@@ -103,3 +103,18 @@ def test_mark_stale(db):
     assert rec["stale"] is True
     assert rec["stale_reason"] == "ForecastUnavailable: reset"
     assert rec["stale_since"] == "2026-12-17T16:00:00+05:30"
+
+
+def test_get_plan_reads_one_version_or_none(db):
+    db.put_plan("demo", "2023-01-15", 1, record(1))
+    db.put_plan("demo", "2023-01-15", 2, record(2))
+    assert db.get_plan("demo", "2023-01-15", 1)["version"] == 1
+    assert db.get_plan("demo", "2023-01-15", 3) is None
+
+
+def test_farmer_hears_the_new_turn_after_a_cut_on_dynamo(db):
+    from paala_api import service
+
+    service.add_event(db, "sim-m2-x0a1b2c3d", "2023-01-15", {"type": "power_cut", "start_min": 300, "end_min": 390})
+    field = service.get_field(db, "sim-m2-x0a1b2c3d", "F23")["field"]
+    assert field["start_min"] == 452 and "नई बारी" in field["message_hi"]
