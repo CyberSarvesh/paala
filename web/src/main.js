@@ -210,9 +210,9 @@ async function powerCut() {
 let story = null; // { timer } while it plays
 const STORY_LEVEL = -2; // the scenario shown when the chosen night has no field at risk
 
-function caption(f, shown, watering, props) {
+function caption(f, shown, watering, props, title) {
   const p = watering && props.get(watering);
-  if (f.phase === 'intro') return 'Frost is coming. One pump, 24 farmers.';
+  if (f.phase === 'intro') return `${title}. One pump, 24 farmers.`;
   if (f.phase === 'fail') return `⚡ ${clock(f.minute)}: the power fails. The water stops.`;
   if (f.phase === 'replan') return 'Paala makes a new plan. Turns move.';
   if (f.phase === 'outage') return 'No power. The pump waits.';
@@ -249,6 +249,9 @@ async function watch() {
   if (story) return endStory(false);
   stopPlay();
   $('finale').hidden = true;
+  // iPhone only lets sound play later if the element was touched during the tap
+  $('story-audio').play().catch(() => {});
+  $('story-audio').pause();
   let at = state.scenario;
   if (!index.scenarios[at] || (await source.plan(index.scenarios[at].before)).totals.saved_inr === 0) {
     at = index.scenarios.findIndex((s) => s.level_c === STORY_LEVEL);
@@ -261,7 +264,11 @@ async function watch() {
   let after = await source.plan(scen.after);
   const cut = { cutStart: after.windows[0][1], cutEnd: after.windows[1][0] };
   const props = new Map(fields.features.map((f) => [f.properties.field_id, f.properties]));
-  let message = null; // the moved farmer's Hindi line, from the live API when there is one
+  // the moved farmer's Hindi line: the saved one first, replaced by the live API's answer if it comes
+  const lines = await fetch('data/replan_lines.json').then((r) => r.json()).catch(() => ({}));
+  let message = lines[scen.after]?.[movedField(before, after)] ?? null;
+  const audio = $('story-audio');
+  audio.removeAttribute('src');
   let replanned = 'Saved copy of the replan (no answer from a live API)';
 
   if (live) { // replan on AWS while the evening plays; the saved copy is used if it does not answer in time
@@ -274,7 +281,7 @@ async function watch() {
         if (!id) return;
         const reply = await live.field(copy, id);
         message = reply.field.message_hi;
-        if (reply.field.audio_url) $('story-audio').src = reply.field.audio_url;
+        if (reply.field.audio_url) audio.src = reply.field.audio_url;
       })
       .catch((e) => console.error(e));
   }
@@ -295,14 +302,14 @@ async function watch() {
     mapView.water(water, (t * 0.9) % 1);
     $('map').parentElement.classList.toggle('dark', f.dark);
     $('story-clock').textContent = clock(f.minute);
-    $('story-caption').textContent = caption(f, shown, water, props);
-    if (!spoken && message && (f.phase === 'replan' || f.phase === 'outage')) {
+    $('story-caption').textContent = caption(f, shown, water, props, scen.kind === 'what_if' ? `What-if night, village low ${scen.level_c}°C` : scen.label);
+    const talking = message && (f.phase === 'replan' || f.phase === 'outage' || (f.phase === 'night' && t <= STORY_SECONDS - 6));
+    $('phone').hidden = !talking;
+    if (talking) $('phone').textContent = `📱 ${message}`;
+    if (talking && !spoken && audio.getAttribute('src')) {
       spoken = true;
-      $('phone').textContent = `📱 ${message}`;
-      $('phone').hidden = false;
-      $('story-audio').play().catch(() => {});
+      audio.play().catch(() => {});
     }
-    if (f.phase === 'night' && t > STORY_SECONDS - 6) $('phone').hidden = true;
     if (f.phase === 'end') endStory(true, after, replanned);
   }, 80);
 }

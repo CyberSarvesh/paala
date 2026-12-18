@@ -39,7 +39,28 @@ def scenario_seeds():
             for entry, fields, temps, before, _ in scenarios.cases()}
 
 
+def replan_lines():
+    """The Hindi line for each moved turn, so the animation can show it when no live API answers."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from paala_api.messages import message
+    from planner import scenarios
+
+    out = {}
+    for entry, fields, _, before, after in scenarios.cases():
+        props = {f["field_id"]: f for f in fields}
+        was = {f["field_id"]: f for f in before["fields"]}
+        out[entry["after"]] = {
+            f["field_id"]: message(f, props[f["field_id"]], after["windows"], was[f["field_id"]])
+            for f in after["fields"]
+            if f["status"] == "SCHEDULED" and f["start_min"] != was[f["field_id"]].get("start_min")}
+    return out
+
+
 if __name__ == "__main__":
+    lines = ROOT / "web" / "public" / "data" / "replan_lines.json"
+    lines.write_text(json.dumps(replan_lines(), ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {lines}")
     SCENARIOS_OUT.write_text(json.dumps(scenario_seeds(), ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {SCENARIOS_OUT}")
     OUT.parent.mkdir(parents=True, exist_ok=True)

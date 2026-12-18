@@ -32,7 +32,7 @@ h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; colo
 .note { margin: 0; padding: 0.45rem 1rem; background: #121d31; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
 
 .layout { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
-.stage { position: relative; min-height: 0; display: grid; }
+.stage { position: relative; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .map { position: relative; min-height: 0; }
 .map canvas { transition: filter 0.6s; }
 .stage.dark .map canvas { filter: brightness(0.3) saturate(0.6); }
@@ -108,3 +108,9 @@ h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; colo
   .legend { position: static; max-width: none; margin: 0.5rem; }
   .scenario { margin-left: 0; }
 }
+
+/* the longest scenario name must not widen a phone screen */
+body { grid-template-columns: minmax(0, 1fr); }
+.top > * { min-width: 0; max-width: 100%; }
+.scenario { display: flex; align-items: center; gap: 0.5rem; }
+.scenario select { min-width: 0; max-width: 100%; }
