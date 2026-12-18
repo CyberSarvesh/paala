@@ -4,6 +4,7 @@ import {
   initialState, reducer, planName, bigNumber, diffPlans, poweredAt, wateringAt,
   clock, modeLabel, inr, RULES, HORIZON_MIN,
 } from './state.js';
+import { frame, asOf, movedField, STORY_SECONDS } from './story.js';
 import { STATUS, FROST_REPORT_URL, PLAY_STEP_MIN, PLAY_TICK_MS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -68,6 +69,7 @@ function renderLegend() {
 }
 
 async function render() {
+  if (story) return; // the story draws the map itself while it plays
   const token = ++renderToken;
   const scen = index.scenarios[state.scenario];
   let plan, before, after;
@@ -203,6 +205,108 @@ async function powerCut() {
   dispatch({ type: 'cut' });
 }
 
+// ---------- Watch the night ----------
+
+let story = null; // { timer } while it plays
+const STORY_LEVEL = -2; // the scenario shown when the chosen night has no field at risk
+
+function caption(f, shown, watering, props) {
+  const p = watering && props.get(watering);
+  if (f.phase === 'intro') return 'Frost is coming. One pump, 24 farmers.';
+  if (f.phase === 'fail') return `⚡ ${clock(f.minute)}: the power fails. The water stops.`;
+  if (f.phase === 'replan') return 'Paala makes a new plan. Turns move.';
+  if (f.phase === 'outage') return 'No power. The pump waits.';
+  if (p) return `💧 Water is going to ${p.farmer.replace(' (fictional)', '')}'s ${p.crop} field`;
+  const done = shown.fields.filter((x) => x.status === 'DONE').length;
+  return `${done} fields watered`;
+}
+
+function endStory(showResult, after, source) {
+  if (!story) return;
+  clearInterval(story.timer);
+  story = null;
+  $('story-audio').pause();
+  $('story').hidden = true;
+  $('phone').hidden = true;
+  $('map').parentElement.classList.remove('dark');
+  $('watch').textContent = '▶ Watch the night';
+  mapView.water(null, 0);
+  mapView.tilt(false);
+  if (showResult) {
+    const watered = after.fields.filter((f) => f.start_min != null).length;
+    $('final-paala').textContent = inr(after.totals.saved_inr);
+    $('final-cold').textContent = inr(after.totals.coldest_first_inr);
+    $('final-line').textContent = `Same pump, same power cut. Paala gave ${watered} fields a turn, in an order that saves more.`;
+    $('finale').hidden = false;
+    // the side panel shows the same night as the result: after the power cut
+    cutResult = { scenario: state.scenario, plan: after, message: source };
+    state = step(state, { type: 'cut' });
+  }
+  render();
+}
+
+async function watch() {
+  if (story) return endStory(false);
+  stopPlay();
+  $('finale').hidden = true;
+  let at = state.scenario;
+  if (!index.scenarios[at] || (await source.plan(index.scenarios[at].before)).totals.saved_inr === 0) {
+    at = index.scenarios.findIndex((s) => s.level_c === STORY_LEVEL);
+    $('scenario').value = String(at);
+  }
+  dispatch({ type: 'reset' });
+  dispatch({ type: 'scenario', index: at });
+  const scen = index.scenarios[at];
+  const before = await source.plan(scen.before);
+  let after = await source.plan(scen.after);
+  const cut = { cutStart: after.windows[0][1], cutEnd: after.windows[1][0] };
+  const props = new Map(fields.features.map((f) => [f.properties.field_id, f.properties]));
+  let message = null; // the moved farmer's Hindi line, from the live API when there is one
+  let replanned = 'Saved copy of the replan (no answer from a live API)';
+
+  if (live) { // replan on AWS while the evening plays; the saved copy is used if it does not answer in time
+    const copy = live.copyOf(scen.village);
+    live.cut(copy, { night: after.night, start: cut.cutStart, end: cut.cutEnd })
+      .then(async (answer) => {
+        after = answer.plan;
+        replanned = `Replanned live ${where}`;
+        const id = movedField(before, after);
+        if (!id) return;
+        const reply = await live.field(copy, id);
+        message = reply.field.message_hi;
+        if (reply.field.audio_url) $('story-audio').src = reply.field.audio_url;
+      })
+      .catch((e) => console.error(e));
+  }
+
+  $('map').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  $('watch').textContent = '■ Stop';
+  $('story').hidden = false;
+  mapView.tilt(true);
+  const began = performance.now();
+  let spoken = false;
+  story = {};
+  story.timer = setInterval(() => {
+    const t = (performance.now() - began) / 1000;
+    const f = frame(t, cut);
+    const { plan: shown, watering } = asOf(f.use === 'before' ? before : after, f.minute);
+    const water = f.dark ? null : watering;
+    mapView.update(shown, f.minute, water);
+    mapView.water(water, (t * 0.9) % 1);
+    $('map').parentElement.classList.toggle('dark', f.dark);
+    $('story-clock').textContent = clock(f.minute);
+    $('story-caption').textContent = caption(f, shown, water, props);
+    if (!spoken && message && (f.phase === 'replan' || f.phase === 'outage')) {
+      spoken = true;
+      $('phone').textContent = `📱 ${message}`;
+      $('phone').hidden = false;
+      $('story-audio').play().catch(() => {});
+    }
+    if (f.phase === 'night' && t > STORY_SECONDS - 6) $('phone').hidden = true;
+    if (f.phase === 'end') endStory(true, after, replanned);
+  }, 80);
+}
+
 function stopPlay() {
   if (playing) clearInterval(playing);
   playing = null;
@@ -220,6 +324,9 @@ function wire() {
   });
   for (const b of document.querySelectorAll('[data-rule]')) b.addEventListener('click', () => dispatch({ type: 'rule', rule: b.dataset.rule }));
   $('cut').addEventListener('click', powerCut);
+  $('watch').addEventListener('click', () => mapView && watch().catch((e) => showError(e.message)));
+  $('finale-close').addEventListener('click', () => ($('finale').hidden = true));
+  $('scenario').addEventListener('change', () => { endStory(false); $('finale').hidden = true; }, true);
   $('reset').addEventListener('click', () => dispatch({ type: 'reset' }));
   $('slider').addEventListener('input', (e) => { stopPlay(); dispatch({ type: 'minute', minute: Number(e.target.value) }); });
   $('play').addEventListener('click', () => {

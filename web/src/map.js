@@ -3,6 +3,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { STATUS, NAMES_ZOOM } from './config.js';
 import { baseStyle, addFieldLayers, fieldFeatures, centroid, bounds } from './basemap.js';
 import { tempAt, clock } from './state.js';
+import { drops } from './story.js';
 
 const name = (p) => String(p.farmer || p.field_id).replace(' (fictional)', '');
 
@@ -23,7 +24,7 @@ function newMap(el, fields, options) {
       const pump = document.createElement('div');
       pump.className = 'pump';
       pump.textContent = '💧 Pump (assumed)';
-      new maplibregl.Marker({ element: pump }).setLngLat(fields.pump_lonlat).addTo(map);
+      new maplibregl.Marker({ element: pump, offset: [0, -24] }) // above the pump, clear of plot labels.setLngLat(fields.pump_lonlat).addTo(map);
     }
     resolve();
   }));
@@ -99,7 +100,29 @@ export function createMap(el, fields, onPick) {
     popup.setLngLat(centroid(entry.feature)).setDOMContent(div).addTo(map);
   }
 
-  return { map, ready, update, focus };
+  // the water line and its drops, used by "Watch the night"
+  const nothing = { type: 'FeatureCollection', features: [] };
+  ready.then(() => {
+    map.addSource('water-line', { type: 'geojson', data: nothing });
+    map.addSource('water-drops', { type: 'geojson', data: nothing });
+    map.addLayer({ id: 'water-line', type: 'line', source: 'water-line', paint: { 'line-color': '#4fc3ff', 'line-width': 4, 'line-opacity': 0.8 } });
+    map.addLayer({ id: 'water-drops', type: 'circle', source: 'water-drops', paint: { 'circle-color': '#e8f8ff', 'circle-radius': 5, 'circle-stroke-color': '#1f8fe0', 'circle-stroke-width': 2 } });
+  });
+
+  function water(id, phase) {
+    if (!map.getSource('water-line')) return;
+    const to = id ? centroid(markers.get(id).feature) : null;
+    map.getSource('water-line').setData(to ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [fields.pump_lonlat, to] } } : nothing);
+    map.getSource('water-drops').setData(drops(fields.pump_lonlat, to, phase));
+  }
+
+  // a tilted camera for the story, straight down otherwise
+  function tilt(on) {
+    const view = map.cameraForBounds(bounds(fields), { padding: 40 });
+    map.easeTo({ ...view, pitch: on ? 52 : 0, bearing: on ? -18 : 0, zoom: view.zoom + (on ? 0.35 : 0), duration: 2500 });
+  }
+
+  return { map, ready, update, focus, water, tilt };
 }
 
 // The farmer page: their own plot among the neighbours'. Still, so the page scrolls normally.

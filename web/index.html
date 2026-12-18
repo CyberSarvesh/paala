@@ -17,7 +17,25 @@
     <a class="farmer-link" href="./farmer.html?view=practice" style="color:#6bb0ff;margin-left:16px;font-size:14px">📱 Farmer's phone page</a>
 
     <main class="layout">
-      <div id="map" class="map" role="region" aria-label="Satellite map of the village fields"></div>
+      <div class="stage">
+        <div id="map" class="map" role="region" aria-label="Satellite map of the village fields"></div>
+        <button id="watch" class="watch">▶ Watch the night</button>
+        <div id="story" class="story" hidden>
+          <div id="story-clock" class="story-clock"></div>
+          <div id="story-caption" class="story-caption" aria-live="polite"></div>
+        </div>
+        <div id="phone" class="phone-bubble" hidden></div>
+        <div id="finale" class="finale" hidden>
+          <div class="versus">
+            <div><small>Coldest field first</small><b id="final-cold"></b></div>
+            <div class="win"><small>Paala</small><b id="final-paala"></b></div>
+          </div>
+          <p id="final-line"></p>
+          <p class="small">Simulated night, made-up crop values</p>
+          <button id="finale-close">Close</button>
+        </div>
+        <audio id="story-audio" preload="auto"></audio>
+      </div>
 
       <aside class="panel">
         <section class="score">
