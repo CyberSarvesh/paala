@@ -40,8 +40,14 @@ If it stops with an error, paste the whole output to Claude.
 
 ## 3. Load test (film this)
 
-1. In the AWS console open Lambda, the function with `ApiFunction` in its name, then **Monitor**.
-2. Run this with the `API:` address the script printed:
+1. See how many Lambdas your account may run at the same time (new accounts can be low):
+
+```powershell
+aws lambda get-account-settings --region ap-south-1 --query AccountLimit.ConcurrentExecutions
+```
+
+2. In the AWS console open Lambda, the function with `ApiFunction` in its name, then **Monitor**.
+3. Run this with the `API:` address the script printed. If step 1 said less than 50, add ` --at-once 5` at the end:
 
 ```powershell
 .venv\Scripts\python backend\load_test.py PASTE_THE_API_ADDRESS
@@ -50,7 +56,7 @@ If it stops with an error, paste the whole output to Claude.
 It cuts the power in 200 simulated villages in about 25 seconds and checks every new plan. Film the terminal, then the
 **Concurrent executions** chart (it takes a few minutes to update).
 
-`HTTP 503` lines can mean the account allows few Lambdas at the same time. Run it again with `--at-once 5` added.
+`HTTP 5xx` lines usually mean that limit was reached. Keep the result, and paste it to Claude.
 Say only the numbers it prints. Paste the output to Claude to put in the README.
 
 ## 4. Sign out

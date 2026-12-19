@@ -10,4 +10,5 @@ template_file = "template.yaml"
 region = "ap-south-1"
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
+fail_on_empty_changeset = false   # so deploy.ps1 can be run again when only the website changed
 resolve_s3 = true
