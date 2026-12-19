@@ -38,7 +38,22 @@ If it stops with an error, paste the whole output to Claude.
    If the photo is blank or the outlines are shifted, run the script again with `-NoMapKey` added and upload the new zip:
    `powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -NoMapKey`
 
-## 3. Sign out
+## 3. Load test (film this)
+
+1. In the AWS console open Lambda, the function with `ApiFunction` in its name, then **Monitor**.
+2. Run this with the `API:` address the script printed:
+
+```powershell
+.venv\Scripts\python backend\load_test.py PASTE_THE_API_ADDRESS
+```
+
+It cuts the power in 200 simulated villages in about 25 seconds and checks every new plan. Film the terminal, then the
+**Concurrent executions** chart (it takes a few minutes to update).
+
+`HTTP 503` lines can mean the account allows few Lambdas at the same time. Run it again with `--at-once 5` added.
+Say only the numbers it prints. Paste the output to Claude to put in the README.
+
+## 4. Sign out
 
 ```powershell
 aws logout

@@ -50,4 +50,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("local API on http://127.0.0.1:8787 (Ctrl+C to stop)")
+    ThreadingHTTPServer.request_queue_size = 128   # the default of 5 refuses callers during load_test.py
     ThreadingHTTPServer(("127.0.0.1", 8787), Handler).serve_forever()
