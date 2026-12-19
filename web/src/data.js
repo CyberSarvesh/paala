@@ -72,15 +72,33 @@ export const servedBy = (apiUrl) => (/\.amazonaws\.com/.test(apiUrl || '') ? 'on
 
 // The live API on AWS, used for the power cut. null when the build has no VITE_API_URL.
 // Each call replans a new private copy of the scenario, so one visitor's cut never affects another's.
-export function createLive({ apiUrl, fetchImpl = (...a) => fetch(...a), timeoutMs = 20000 } = {}) {
+// When the whole village opens the page at once some requests are turned away, so those are tried again
+// after a short random wait. Repeating a power cut is safe: the backend saves the same cut only once.
+const TRIES = 3;
+const BUSY = new Set([429, 500, 502, 503, 504]);
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function createLive({ apiUrl, fetchImpl = (...a) => fetch(...a), timeoutMs = 20000, wait = pause } = {}) {
   if (!apiUrl) return null;
   const base = apiUrl.replace(/\/+$/, '');
   const hex = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('');
 
-  async function call(url, init = {}) {
+  async function once(url, init) {
     const res = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) throw Object.assign(new Error(`Live service: HTTP ${res.status}`), { status: res.status });
     return res.json();
+  }
+
+  async function call(url, init = {}) {
+    for (let left = TRIES - 1; ; left -= 1) {
+      try {
+        return await once(url, init);
+      } catch (e) {
+        // TypeError is fetch's word for no usable answer; a throttled reply without CORS headers looks like that too
+        if (left === 0 || !(BUSY.has(e.status) || e instanceof TypeError)) throw e;
+        await wait((0.5 + Math.random() / 2) * 400 * (TRIES - left)); // 200 to 400 ms, then 400 to 800 ms
+      }
+    }
   }
 
   const copyOf = (village) => `${village}-x${hex()}`;
