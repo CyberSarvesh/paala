@@ -14,4 +14,5 @@ Data and tools Paala uses or plans to use. All farmers and fields in the demo ar
 - Python libraries: pytest, PyYAML, NumPy, SciPy, rasterio, Matplotlib, Requests, pandas, earthaccess
 - Map photo: [Amazon Location Service](https://aws.amazon.com/location/) satellite style when deployed with a map key, otherwise [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Maxar, Earthstar Geographics)
 - Plot outlines: traced by eye from Esri World Imagery
+- Typeface: [Anek Devanagari](https://github.com/EkType/Anek) by Ek Type (SIL Open Font License 1.1), packaged by [Fontsource](https://fontsource.org/fonts/anek-devanagari)
 - Web libraries: [MapLibre GL JS](https://maplibre.org/) (BSD-3-Clause), [Vite](https://vite.dev/) (MIT), [Vitest](https://vitest.dev/) (MIT)

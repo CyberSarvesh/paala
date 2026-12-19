@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFile } from 'node:fs/promises';
-import { createLive } from '../src/data.js';
+import { createLive, servedBy } from '../src/data.js';
 
 const plan = JSON.parse(await readFile(new URL('../public/data/level_-2_after.json', import.meta.url), 'utf8'));
 const ok = (body) => ({ ok: true, status: 200, json: async () => body });
@@ -29,5 +29,12 @@ describe('live power cut', () => {
     await expect(down.powerCut('sim-m2', CUT)).rejects.toThrow('HTTP 500');
     const bad = createLive({ apiUrl: 'https://a', fetchImpl: async () => ok({ plan: { mode: 'replay' } }) });
     await expect(bad.powerCut('sim-m2', CUT)).rejects.toThrow('Bad data');
+  });
+});
+
+describe('who answered', () => {
+  it('says AWS only for an AWS address', () => {
+    expect(servedBy('https://abc.execute-api.ap-south-1.amazonaws.com')).toBe('on AWS');
+    expect(servedBy('http://127.0.0.1:8787')).toBe('by a local test API');
   });
 });

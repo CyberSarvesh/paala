@@ -24,15 +24,25 @@ export function fieldFeatures(fields, plan, { watering = null, mine = null } = {
 // Colour says what to do tonight. Never a temperature: differences between plots are not measured.
 const colour = ['match', ['get', 'status'], ...Object.entries(STATUS).flatMap(([k, v]) => [k, v.color]), '#ffffff'];
 
+// How dark the photo is at a minute of the night, so the plots stand out and midnight looks like midnight.
+export const NIGHT_COLOR = '#0a1340';
+export function nightShade(minute, powerOff = false) {
+  if (powerOff) return 0.84;
+  const deep = Math.min(1, minute / 240, (750 - minute) / 120); // full dark from 22:00 until dawn nears
+  return 0.3 + 0.28 * Math.max(0, deep);
+}
+
+export const shortName = (p) => String(p.farmer || p.field_id).replace(' (fictional)', '');
+
 export function addFieldLayers(map) {
   map.addSource('fields', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({
     id: 'field-fill', type: 'fill', source: 'fields',
-    paint: { 'fill-color': colour, 'fill-opacity': ['case', ['any', ['get', 'watering'], ['get', 'mine']], 0.65, ['==', ['get', 'status'], 'SAFE'], 0.12, 0.4] },
+    paint: { 'fill-color': colour, 'fill-opacity': ['case', ['any', ['get', 'watering'], ['get', 'mine']], 0.75, ['==', ['get', 'status'], 'SAFE'], 0.14, ['==', ['get', 'status'], 'COVER'], 0.3, 0.5] },
   });
   map.addLayer({
     id: 'field-line', type: 'line', source: 'fields',
-    paint: { 'line-color': ['case', ['get', 'mine'], '#ffe600', colour], 'line-width': ['case', ['any', ['get', 'watering'], ['get', 'mine']], 4, 1.5] },
+    paint: { 'line-color': ['case', ['any', ['get', 'mine'], ['get', 'watering']], '#ffffff', colour], 'line-width': ['case', ['any', ['get', 'watering'], ['get', 'mine']], 4, 2] },
   });
 }
 

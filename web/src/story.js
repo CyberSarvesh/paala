@@ -36,14 +36,15 @@ export function frame(t, cut) {
 
 const powered = (windows, m) => windows.some(([a, b]) => m >= a && m < b);
 
-// The plan as it looks at one minute: plots already watered are DONE, and at most one is being watered.
+// The plan as it looks at one minute: plots already watered are DONE, later turns are still to come,
+// and at most one plot is being watered.
 export function asOf(plan, minute) {
   let watering = null;
   const fields = plan.fields.map((f) => {
     if (f.start_min == null) return f;
     if (f.end_min <= minute) return { ...f, status: 'DONE' };
     if (f.start_min <= minute && powered(plan.windows, minute)) watering = f.field_id;
-    return f;
+    return f.status === 'SCHEDULED' ? f : { ...f, status: 'SCHEDULED' };
   });
   return { plan: { ...plan, fields }, watering };
 }

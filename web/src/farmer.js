@@ -1,11 +1,16 @@
+import '@fontsource-variable/anek-devanagari/wdth.css';
+import './theme.css';
 import './farmer.css';
-import { createSource, createLive } from './data.js';
+import { createSource, createLive, servedBy } from './data.js';
 import { headline, liveNote } from './farmerview.js';
+import { STATUS } from './config.js';
+import { shortName } from './basemap.js';
 
 const $ = (id) => document.getElementById(id);
 const PRACTICE = { village: 'sim-m2', night: '2023-01-15', start: 300, end: 390 }; // the control room's -2 C scenario
 const source = createSource({ base: `${import.meta.env.BASE_URL}data/` });
 const live = createLive({ apiUrl: import.meta.env.VITE_API_URL });
+const where = servedBy(import.meta.env.VITE_API_URL);
 
 const params = new URLSearchParams(location.search);
 let view = params.get('view') === 'practice' ? 'practice' : 'live';
@@ -36,6 +41,7 @@ function showError(hindi, english) {
   $('english').textContent = english;
   $('text').textContent = '';
   $('play').hidden = true;
+  $('mapbox').hidden = true; // whatever it showed was for another night
 }
 
 async function show() {
@@ -43,7 +49,9 @@ async function show() {
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
   $('cut').hidden = view !== 'practice' || !live;
   $('cut').disabled = false;
-  $('cut-label').textContent = copy ? '↺ फिर से' : '⚡ बिजली चली गई';
+  $('cut-label').textContent = copy ? 'फिर से' : 'बिजली चली गई';
+  $('cut-english').textContent = copy ? 'Demo: start again, before the power cut' : 'Demo: power fails 11:00 PM to 12:30 AM';
+  $('cut').classList.toggle('again', Boolean(copy));
   $('audio').pause();
   $('play').hidden = true;
   $('warn').hidden = true;
@@ -60,13 +68,13 @@ async function show() {
     const f = answer.field;
     const h = headline(f);
     $('card').dataset.tone = h.tone;
-    $('who').textContent = `${f.farmer || ''} · ${f.field_id}`;
+    $('who').textContent = `${shortName(f)}, खेत ${f.field_id}`;
     $('big').textContent = h.big;
     $('english').textContent = h.english;
     $('text').textContent = f.message_hi;
     $('warn').hidden = !note;
     $('warn').textContent = note || '';
-    $('source').textContent = view === 'live' ? `Open-Meteo forecast for ${answer.night}, planned on AWS` : 'Replanned on AWS';
+    $('source').textContent = view === 'live' ? `Open-Meteo forecast for ${answer.night}, planned ${where}` : `${copy ? 'Replanned' : 'Planned'} ${where}`;
     $('play').hidden = stale || !f.audio_url; // never read an old night aloud as "tonight"
     if (f.audio_url) $('audio').src = f.audio_url;
     if (stale) $('mapbox').hidden = true; // an old night's colours must not pass for tonight's
@@ -91,10 +99,24 @@ async function cutPower() {
   await show();
 }
 
+const KEY = { SCHEDULED: 'पानी', COVER: 'ढकें', DONE: 'पानी लग चुका', SAFE: 'खतरा कम' };
+
+function renderKey() {
+  for (const [status, word] of Object.entries(KEY)) {
+    const item = document.createElement('span');
+    const swatch = document.createElement('i');
+    swatch.style.setProperty('--c', STATUS[status].color);
+    swatch.textContent = STATUS[status].symbol;
+    item.append(swatch, word);
+    $('key').append(item);
+  }
+}
+
 async function start() {
+  renderKey();
   fieldData = await source.fields();
   const fields = fieldData.features.map((f) => f.properties);
-  for (const p of fields) $('field').add(new Option(`${p.field_id} ${p.farmer.replace(' (fictional)', '')}`, p.field_id));
+  for (const p of fields) $('field').add(new Option(`${p.field_id} ${shortName(p)}`, p.field_id));
   // F21 is the default: its turn falls inside the power cut, so it moves
   $('field').value = fields.some((p) => p.field_id === params.get('field')) ? params.get('field') : 'F21';
   $('field').addEventListener('change', show);

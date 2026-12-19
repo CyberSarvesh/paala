@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  initialState, reduce, reducer, planName, bigNumber, diffPlans,
-  tempAt, poweredAt, wateringAt, clock, modeLabel,
+  initialState, reduce, reducer, planName, diffPlans,
+  tempAt, poweredAt, clock, modeLabel,
 } from '../src/state.js';
 
 const index = {
@@ -13,10 +13,10 @@ const index = {
   ],
 };
 
-describe('scenario, cut, reset, toggle', () => {
-  it('opens on the forecast as issued, full power, Paala', () => {
+describe('scenario, cut, reset', () => {
+  it('opens on the forecast as issued, full power', () => {
     const s = initialState(index);
-    expect(s).toEqual({ scenario: 1, cut: false, rule: 'paala', minute: 0 });
+    expect(s).toEqual({ scenario: 1, cut: false, minute: 0 });
     expect(planName(index, s)).toBe('f_b.json');
   });
 
@@ -45,17 +45,6 @@ describe('scenario, cut, reset, toggle', () => {
     let s = reduce(initialState(index), { type: 'cut' });
     s = reduce(s, { type: 'scenario', index: 0 });
     expect(planName(index, s)).toBe('l1_a.json');
-  });
-
-  it('toggle picks the totals key', () => {
-    const plan = { totals: { saved_inr: 106535, coldest_first_inr: 53326, first_come_inr: 48267 } };
-    let s = initialState(index);
-    expect(bigNumber(plan, s.rule)).toBe(106535);
-    s = reduce(s, { type: 'rule', rule: 'coldest' });
-    expect(bigNumber(plan, s.rule)).toBe(53326);
-    s = reduce(s, { type: 'rule', rule: 'first' });
-    expect(bigNumber(plan, s.rule)).toBe(48267);
-    expect(reduce(s, { type: 'rule', rule: 'nope' })).toBe(s);
   });
 
   it('clamps the slider to 0..750', () => {
@@ -94,15 +83,6 @@ describe('time helpers', () => {
     expect(poweredAt(w, 299)).toBe(true);
     expect(poweredAt(w, 300)).toBe(false);
     expect(poweredAt(w, 390)).toBe(true);
-  });
-  it('finds the field being watered', () => {
-    const plan = { windows: [[0, 300], [390, 750]], fields: [
-      { field_id: 'A', start_min: 200, end_min: 450 },
-      { field_id: 'B', start_min: null, end_min: null },
-    ] };
-    expect(wateringAt(plan, 250)).toBe('A');
-    expect(wateringAt(plan, 350)).toBe(null);
-    expect(wateringAt(plan, 460)).toBe(null);
   });
   it('formats clock and mode', () => {
     expect(clock(0)).toBe('18:00');

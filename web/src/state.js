@@ -3,15 +3,16 @@
 export const HORIZON_MIN = 750; // 06:30, config/assumptions.yaml pump.horizon_min
 export const START_HOUR = 18; // config/assumptions.yaml forecast.start_hour
 
-export const RULES = {
-  coldest: { key: 'coldest_first_inr', label: 'Coldest first' },
-  first: { key: 'first_come_inr', label: 'First come' },
-  paala: { key: 'saved_inr', label: 'Paala' },
-};
+// The watering orders compared on screen, and where each one's total is in plan.json
+export const RULES = [
+  { key: 'saved_inr', label: 'Paala' },
+  { key: 'coldest_first_inr', label: 'Coldest field first' },
+  { key: 'first_come_inr', label: 'First come, first served' },
+];
 
 export function initialState(index) {
   const i = index.scenarios.findIndex((s) => s.level_c === null);
-  return { scenario: i >= 0 ? i : 0, cut: false, rule: 'paala', minute: 0 };
+  return { scenario: i >= 0 ? i : 0, cut: false, minute: 0 };
 }
 
 export function reduce(state, action, scenarioCount = Infinity) {
@@ -23,8 +24,6 @@ export function reduce(state, action, scenarioCount = Infinity) {
       return state.cut ? state : { ...state, cut: true };
     case 'reset':
       return state.cut ? { ...state, cut: false } : state;
-    case 'rule':
-      return action.rule in RULES ? { ...state, rule: action.rule } : state;
     case 'minute':
       return { ...state, minute: Math.max(0, Math.min(HORIZON_MIN, Math.round(action.minute))) };
     default:
@@ -39,10 +38,6 @@ export function planName(index, state) {
   const s = index.scenarios[state.scenario];
   if (!s) return null;
   return state.cut ? s.after : s.before;
-}
-
-export function bigNumber(plan, rule) {
-  return plan.totals[RULES[rule].key];
 }
 
 export function diffPlans(before, after) {
@@ -69,12 +64,6 @@ export function tempAt(temps, minute) {
 
 export function poweredAt(windows, minute) {
   return windows.some(([a, b]) => minute >= a && minute < b);
-}
-
-export function wateringAt(plan, minute) {
-  if (!poweredAt(plan.windows, minute)) return null;
-  const f = plan.fields.find((x) => x.start_min != null && minute >= x.start_min && minute < x.end_min);
-  return f ? f.field_id : null;
 }
 
 export function clock(minute) {

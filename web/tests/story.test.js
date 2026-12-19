@@ -33,6 +33,13 @@ describe('the night as a story', () => {
     expect(asOf(after, 340).watering).toBeNull();
   });
 
+  it('shows a turn as still to come when the clock is moved back before it', () => {
+    const watered = after.fields.find((f) => f.status === 'DONE');
+    const early = asOf(after, watered.start_min);
+    expect(early.plan.fields.find((f) => f.field_id === watered.field_id).status).toBe('SCHEDULED');
+    expect(early.watering).toBe(watered.field_id);
+  });
+
   it('picks a farmer whose turn really moved', () => {
     const id = movedField(before, after);
     const [a, b] = [before, after].map((p) => p.fields.find((f) => f.field_id === id));

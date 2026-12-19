@@ -1,0 +1,31 @@
+/* Colours and type shared by the control room and the farmer's page.
+   The four status colours are repeated in config.js (STATUS), where the map reads them. */
+:root {
+  --night: #16224f;
+  --night-deep: #0d1638;
+  --night-up: #22306a;
+  --line: #3a4a8c;
+  --frost: #eaf1fb;
+  --mist: #b4c1e6;
+  --water: #5cb8ff;
+  --watered: #4fe0be;
+  --mustard: #ffc53d;
+  --calm: #b9c3dc;
+  --alarm: #ff5a4d;
+  font-family: 'Anek Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, p, ol, ul, fieldset { margin: 0; padding: 0; border: 0; }
+ol, ul { list-style: none; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+
+.map .maplibregl-ctrl-attrib, #minimap .maplibregl-ctrl-attrib { font-size: 11px; line-height: 20px; }
+.pump { background: var(--frost); color: var(--night); border-radius: 4px; padding: 1px 7px; font-size: 13px; font-weight: 700; font-stretch: 85%; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}

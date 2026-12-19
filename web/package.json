@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/anek-devanagari": "^5.3.1",
     "maplibre-gl": "^5.6.0"
   },
   "devDependencies": {

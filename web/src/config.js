@@ -9,12 +9,12 @@ export const PHOTO_MAX_ZOOM = 18; // ASSUMPTION: sharpest level with imagery at 
 
 export const NAMES_ZOOM = 17.6; // ASSUMPTION: below this zoom, only pump turns are labelled
 
-// Status style. Every status also has a symbol and a word, so colour is never the only signal.
+// Status style, the same colours as theme.css. Every status also has a symbol and a word, so colour is never the only signal.
 export const STATUS = {
-  SAFE: { color: '#9fb3c8', symbol: '○', word: 'Low risk' },
-  SCHEDULED: { color: '#4cd97b', symbol: '▶', word: 'Gets water' },
-  COVER: { color: '#ffb347', symbol: '▲', word: 'Cover the crop' },
-  DONE: { color: '#5ce0e6', symbol: '✓', word: 'Watered' },
+  SAFE: { color: '#b9c3dc', symbol: '○', word: 'Low risk' },
+  SCHEDULED: { color: '#5cb8ff', symbol: '▶', word: 'Gets water' },
+  COVER: { color: '#ffc53d', symbol: '▲', word: 'Cover the crop' },
+  DONE: { color: '#4fe0be', symbol: '✓', word: 'Watered' },
 };
 
 export const FROST_REPORT_URL =
