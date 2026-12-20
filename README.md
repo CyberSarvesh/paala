@@ -87,7 +87,15 @@ Limits today:
 - Only one village, Kotputli, gets the hourly real forecast. Another village needs its plots traced and its own schedule.
 - The planner handles at most 24 plots for each pump. It finds the exact best order, and that work doubles with each extra plot.
 - The public API accepts 10 requests a second, with bursts of 20. This is our own cap, to protect the budget.
-- The load test has not been run on AWS yet. So far it has only been run against the test API on a laptop.
+- The AWS account used here can run only 10 Lambdas at once. That limit, not the planner, is what the load test reached.
+
+Load test on AWS, 20 December 2026 (`--at-once 5`, then 8 a second, no retries):
+
+| Simulated villages | Replanned correctly | Refused (HTTP 503) | Wrong plans | Typical time for a new plan |
+|---|---|---|---|---|
+| 200 | 197 | 3 | 0 | 169 ms (95% within 3.2 s, slowest 21 s) |
+
+CloudWatch shows 3 Lambda throttles and a peak of 10 running at once in the same minute. The website tries again when it is refused.
 
 ## Run the tests
 
