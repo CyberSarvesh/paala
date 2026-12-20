@@ -3,125 +3,85 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#16224f" />
-    <title>Paala control room</title>
+    <meta name="theme-color" content="#0d1638" />
+    <meta name="description" content="Paala tells each farmer when the village pump will reach their field on a frost night, so they can sleep until then." />
+    <title>Paala: sleep until it is your turn</title>
   </head>
   <body>
-    <header class="top">
-      <h1 class="brand"><span lang="hi">पाला</span> Paala</h1>
-      <div id="mode" class="mode" aria-live="polite">Loading</div>
-      <fieldset class="nights">
-        <legend>Village low</legend>
-        <div id="nights" class="nights-row"></div>
-      </fieldset>
-      <a class="farmer-link" href="./farmer.html?view=practice">Open the farmer's phone page</a>
-      <p id="note" class="note"></p>
-    </header>
+    <main>
+      <section id="stage" class="stage" data-beat="question" aria-label="One farmer's night">
+        <svg id="sky" class="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg>
+        <svg id="ground" class="ground" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 
-    <main class="layout">
-      <div class="stage">
-        <div id="map" class="map" role="region" aria-label="Satellite map of the village fields"></div>
-        <button id="watch" class="watch">Watch the night</button>
-        <div id="story" class="story" hidden>
-          <div id="story-clock" class="story-clock"></div>
-          <p id="story-caption" class="story-caption" aria-live="polite"></p>
-          <p id="story-detail" class="story-detail"></p>
-          <p id="story-label" class="story-label"></p>
-        </div>
-        <div id="phone" class="message" hidden>
-          <b id="phone-to"></b>
-          <p id="phone-text" lang="hi"></p>
-        </div>
-        <div id="finale" class="finale" role="dialog" aria-labelledby="finale-title" hidden>
-          <div class="finale-box">
-            <h2 id="finale-title"></h2>
-            <p id="finale-line" class="finale-line"></p>
-            <div class="finale-value">
-              <h3>Crop value saved, with the same power cut</h3>
-              <div id="finale-bars" class="bars"></div>
-              <p class="fine">Simulated night, made-up crop values. These plots are almost equally cold, so the order comes down to crop value and timing: simply watering the most valuable crop first saves about as much as Paala here. The water lines show the order, not real pipes.</p>
-            </div>
-            <div class="finale-buttons">
-              <button id="finale-close" class="primary">See the new plan</button>
-              <button id="finale-again">Watch again</button>
-            </div>
+        <header class="bar">
+          <span class="brand"><span lang="hi">पाला</span> Paala</span>
+          <nav>
+            <a href="./farmer.html">Farmer's phone</a>
+            <a href="./village.html">Whole village</a>
+          </nav>
+        </header>
+
+        <div class="words" aria-live="polite">
+          <p id="when" class="when" hidden></p>
+          <h1 id="title" tabindex="-1">Frost is coming. Should Jagdish sleep, or wait in his field?</h1>
+          <p id="body" class="body">24 farmers share one pump. Water can save his potatoes, but only if his turn comes before the coldest hours, and the power can fail at any time.</p>
+          <div class="go">
+            <button id="next" class="next" disabled>Follow his night</button>
+            <button id="back" class="back" hidden>Back</button>
           </div>
+          <p id="source" class="source" hidden></p>
         </div>
-        <audio id="story-audio" preload="auto"></audio>
-      </div>
 
-      <aside class="panel">
-        <section>
-          <h2 id="headline" class="headline"></h2>
-          <p id="subline" class="subline"></p>
-          <button id="try" class="primary" hidden></button>
-        </section>
+        <div id="call" class="call" hidden>
+          <p id="call-to" class="call-to"></p>
+          <p id="call-hi" class="call-hi" lang="hi"></p>
+          <p id="call-en" class="call-en"></p>
+          <button id="listen" class="listen" hidden>Hear it in Hindi</button>
+          <p id="call-wake" class="call-wake" hidden></p>
+        </div>
 
-        <section id="cut-box">
-          <button id="cut" class="cut"></button>
-          <button id="reset" class="reset" hidden>Bring the power back</button>
-          <p id="cut-source" class="fine" aria-live="polite" hidden></p>
-        </section>
+        <p id="ghost-note" class="ghost-note" hidden></p>
+        <ol id="steps" class="steps" aria-label="Where you are in the night"></ol>
+        <p class="made-up">A simulated −2°C night. Jagdish and Sita are made-up names.</p>
+        <audio id="voice" preload="auto"></audio>
+      </section>
 
-        <section id="sent" hidden>
-          <div class="message">
-            <b id="sent-to"></b>
-            <p id="sent-text" lang="hi"></p>
-          </div>
-        </section>
+      <section id="tonight" class="tonight" hidden>
+        <h2 id="tonight-title"></h2>
+        <p id="tonight-body"></p>
+      </section>
 
-        <section id="turns-box">
-          <h3 id="turns-title">Pump turns, in order</h3>
-          <ol id="schedule" class="schedule"></ol>
-          <p id="others" class="fine"></p>
-        </section>
+      <section class="real">
+        <h2>The wait is real</h2>
+        <div class="real-grid">
+          <figure>
+            <blockquote>“Sometimes power supply stops within only six minutes of it coming on.”</blockquote>
+            <figcaption>Ram Ratan Bagadiya, farmer, Sikar district, Rajasthan. He told <a href="https://www.gaonconnection.com/english/rajasthan-coldwave-climate-change-agriculture-farmer-mustard-oilseed-production-price-hike-business-51585/">Gaon Connection</a> this during the January 2023 frost, and put his area's mustard loss at 40%.</figcaption>
+          </figure>
+          <p>In many villages the power for pumps comes only at night. In Ganganagar, 50-year-old Satveer Singh went out late on record-cold nights to water his wheat. People in his village have died of snakebite on such trips, he told <a href="https://india.mongabay.com/2022/12/energy-transition-offers-a-ray-of-hope-to-farmers-struggling-in-chilling-winter/">Mongabay India</a>.</p>
+        </div>
+        <p class="small">These farmers do not use Paala and have not endorsed it. Theirs is the problem it is built for.</p>
+      </section>
 
-        <section id="value-box">
-          <h3>Crop value saved</h3>
-          <div id="bars" class="bars"></div>
-          <p class="fine">Simulated, made-up crop values. These plots are almost equally cold, so the order comes down to crop value and timing: simply watering the most valuable crop first saves about as much as Paala here.</p>
-        </section>
-      </aside>
+      <section class="how">
+        <h2>What Paala does while they sleep</h2>
+        <ol>
+          <li><b>Reads the forecast</b> every hour from 3 PM, and works out which crops could freeze.</li>
+          <li><b>Shares out the pump</b> so the water does the most good before the cold peaks.</li>
+          <li><b>Tells each farmer one thing</b> in spoken Hindi: your time, or cover your crop, or sleep well.</li>
+          <li><b>Plans again</b> when the power fails, and moves every farmer's time.</li>
+        </ol>
+        <div class="doors">
+          <a class="door" href="./farmer.html?view=practice"><b>Open the farmer's phone</b><span>Set the alarm, then cut the power yourself.</span></a>
+          <a class="door" href="./village.html"><b>See the whole village</b><span>All 24 plots, the pump's night, and why each plot was chosen.</span></a>
+        </div>
+      </section>
+
+      <footer>
+        <p>Built on AWS: EventBridge Scheduler, Step Functions, Lambda, DynamoDB, S3, Polly, API Gateway and Amplify.</p>
+        <p>An experiment, not farming advice. Plot outlines were traced by eye from a satellite photo. Crops, values and names are invented, and the drawing is an illustration.</p>
+      </footer>
     </main>
-
-    <div class="key">
-      <div id="legend" class="legend"></div>
-      <p>Colour shows what to do, not temperature: differences between plots are not measured. Plots traced by eye from a satellite photo that was not taken tonight. Farmer names, crops and values are invented.</p>
-    </div>
-
-    <footer class="night">
-      <div class="controls">
-        <button id="play" aria-label="Play the night"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z" /><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg></button>
-        <div>
-          <div id="clock" class="clock">18:00</div>
-          <div id="village-temp" class="village-temp"></div>
-          <div id="power" class="power">Power on</div>
-        </div>
-      </div>
-
-      <div class="strip">
-        <div class="sky">
-          <svg viewBox="0 0 750 100" preserveAspectRatio="none" aria-hidden="true">
-            <clipPath id="below"><rect id="freezing" x="0" y="0" width="750" height="100" /></clipPath>
-            <path id="ice" clip-path="url(#below)" />
-            <path id="curve" />
-          </svg>
-          <div id="damage" class="damage"><span>Damage points: potato −1°C, mustard −2°C</span></div>
-          <div id="zero" class="zero"><span>0°C</span></div>
-          <input id="slider" type="range" min="0" max="750" step="5" value="0" aria-label="Time of night" />
-        </div>
-        <div class="lanes">
-          <div id="lane" class="lane" role="group" aria-label="Pump turns"><span id="lane-empty" class="lane-empty">The pump rests. No plot needs water.</span></div>
-          <div id="lane-old" class="lane-old" aria-hidden="true"></div>
-        </div>
-        <div id="gap" class="gap" hidden><span id="gap-label"></span></div>
-        <div id="head" class="head" aria-hidden="true"><i id="dot"></i></div>
-        <div class="ticks" aria-hidden="true"><span style="left:0">18:00</span><span style="left:24%">21:00</span><span style="left:48%">00:00</span><span style="left:72%">03:00</span><span style="left:100%">06:30</span></div>
-      </div>
-    </footer>
-
-    <div id="error" class="error" role="alert" hidden></div>
-
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/home.js"></script>
   </body>
 </html>

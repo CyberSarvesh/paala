@@ -28,11 +28,13 @@ If it stops with an error, paste the whole output to Claude.
 1. Open https://ap-south-1.console.aws.amazon.com/amplify/apps
 2. **Create new app**, then **Deploy without Git**.
 3. Name it `paala`, branch `main`, and drag in `paala-web.zip` from the project folder.
-4. Open the address Amplify gives you. Pick **village low -2 C**, press **Power cut**, then **Reset** and **Power cut** again, a few times.
-   Every press must say "Replanned live on AWS". If it says "This is the saved copy", tell Claude.
+4. Open the address Amplify gives you. Press **Follow his night**, then **11:00 PM: cut the power**.
+   It must say "replanned live on AWS", and you should hear Hindi (or press **Hear it in Hindi**).
+   Then open **Whole village**, press **Power cut**, then **Reset** and **Power cut** again, a few times. Every press must say "Replanned live on AWS". If it says "This is the saved copy", tell Claude.
 
 5. Open the same address with `/farmer.html` added, on your phone. Check **आज रात** shows a date and a message.
    Then **अभ्यास**, press **सुनिए** (you should hear Hindi), press **बिजली चली गई**, and press **सुनिए** again.
+   Press the yellow alarm button, then **अलार्म सुनकर देखिए**: the phone should ring until you press **जाग गए**.
 
 6. Zoom in on both pages. The coloured outlines should sit on the field edges in the photo.
    If the photo is blank or the outlines are shifted, run the script again with `-NoMapKey` added and upload the new zip:

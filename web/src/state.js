@@ -10,8 +10,10 @@ export const RULES = [
   { key: 'first_come_inr', label: 'First come, first served' },
 ];
 
+export const OPENING_LEVEL = -2; // open on a labelled what-if frost night: on the real forecast nothing needs the pump
+
 export function initialState(index) {
-  const i = index.scenarios.findIndex((s) => s.level_c === null);
+  const i = index.scenarios.findIndex((s) => s.level_c === OPENING_LEVEL);
   return { scenario: i >= 0 ? i : 0, cut: false, minute: 0 };
 }
 

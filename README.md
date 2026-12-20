@@ -1,6 +1,24 @@
 # Paala
 
-Paala predicts which fields in a village will freeze tonight, then decides which ones the village's only pump should save.
+It is a frost night in a village in Rajasthan. 24 farmers share one pump. Water can save Jagdish's potatoes, but only if his turn comes before the coldest hours. So does he sleep, or stand in his field and wait? And if the power fails while he is asleep, who tells him his time has changed?
+
+Paala tells each farmer one thing, in spoken Hindi: your turn is at 1:49, or cover your crop, or sleep well. When the power fails it plans the whole night again and moves every farmer's time.
+
+It does this by predicting which fields will freeze tonight, then working out which ones the village's only pump can save.
+
+Jagdish is a made-up name and the frost night is simulated. The problem is real: in January 2023 a farmer in Sikar district told [Gaon Connection](https://www.gaonconnection.com/english/rajasthan-coldwave-climate-change-agriculture-farmer-mustard-oilseed-production-price-hike-business-51585/) that the power sometimes stops six minutes after it comes on. In Ganganagar, where farmers water at night, villagers have died of snakebite on the way, [Mongabay India](https://india.mongabay.com/2022/12/energy-transition-offers-a-ray-of-hope-to-farmers-struggling-in-chilling-winter/) reported. Neither source is connected to Paala.
+
+## The three pages
+
+| Page | What it is for |
+|---|---|
+| `index.html` | One farmer's night as a short story. You cut the power, and see what it does to him and to a neighbour who loses her turn |
+| `farmer.html` | What a farmer opens on a phone: the answer in Hindi, the voice, and an alarm that moves when the turn moves |
+| `village.html` | All 24 plots, the pump's night, and why each plot was chosen |
+
+The alarm rings only while the page is open, so the phone must stay on and charging. With no live service, the story and the practice night use a saved copy of the plan and say so on screen.
+
+## About this project
 
 Winter Hacks entry. Plan: `PAALA_BATTLE_PLAN.md`. Work orders: `crew/orders/`. Reports: `crew/reports/`.
 
@@ -77,7 +95,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-## Run the map
+## Run the website
 
 ```powershell
 npm --prefix web install

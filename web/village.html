@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#16224f" />
+    <title>The whole village | Paala</title>
+  </head>
+  <body>
+    <header class="top">
+      <h1 class="brand"><a href="./index.html"><span lang="hi">पाला</span> Paala</a></h1>
+      <div id="mode" class="mode" aria-live="polite">Loading</div>
+      <fieldset class="nights">
+        <legend>How cold?</legend>
+        <div id="nights" class="nights-row"></div>
+      </fieldset>
+      <a class="farmer-link" href="./farmer.html?view=practice">Farmer's phone</a>
+      <p id="note" class="note"></p>
+    </header>
+
+    <main class="layout">
+      <div class="stage">
+        <div id="map" class="map" role="region" aria-label="Satellite map of the village fields"></div>
+        <button id="watch" class="watch">Watch the night</button>
+        <div id="story" class="story" hidden>
+          <div id="story-clock" class="story-clock"></div>
+          <p id="story-caption" class="story-caption" aria-live="polite"></p>
+          <p id="story-detail" class="story-detail"></p>
+          <p id="story-label" class="story-label"></p>
+        </div>
+        <div id="phone" class="message" hidden>
+          <b id="phone-to"></b>
+          <p id="phone-text" lang="hi"></p>
+        </div>
+        <div id="finale" class="finale" role="dialog" aria-labelledby="finale-title" hidden>
+          <div class="finale-box">
+            <h2 id="finale-title"></h2>
+            <p id="finale-line" class="finale-line"></p>
+            <div class="finale-value">
+              <h3>Crop value saved, with the same power cut</h3>
+              <div id="finale-bars" class="bars"></div>
+              <p class="fine">Simulated night, made-up crop values. These plots are almost equally cold, so the order comes down to crop value and timing: simply watering the most valuable crop first saves about as much as Paala here. The water lines show the order, not real pipes.</p>
+            </div>
+            <div class="finale-buttons">
+              <button id="finale-close" class="primary">See the new plan</button>
+              <button id="finale-again">Watch again</button>
+            </div>
+          </div>
+        </div>
+        <audio id="story-audio" preload="auto"></audio>
+      </div>
+
+      <aside class="panel">
+        <section>
+          <h2 id="headline" class="headline"></h2>
+          <p id="subline" class="subline"></p>
+          <button id="try" class="primary" hidden></button>
+        </section>
+
+        <section id="cut-box">
+          <button id="cut" class="cut"></button>
+          <button id="reset" class="reset" hidden>Bring the power back</button>
+          <p id="cut-source" class="fine" aria-live="polite" hidden></p>
+        </section>
+
+        <section id="sent" hidden>
+          <div class="message">
+            <b id="sent-to"></b>
+            <p id="sent-text" lang="hi"></p>
+          </div>
+        </section>
+
+        <section id="turns-box">
+          <h3 id="turns-title">Pump turns, in order</h3>
+          <ol id="schedule" class="schedule"></ol>
+          <p id="others" class="fine"></p>
+        </section>
+
+        <section id="value-box">
+          <h3>Crop value saved</h3>
+          <div id="bars" class="bars"></div>
+          <p class="fine">Simulated, made-up crop values. These plots are almost equally cold, so the order comes down to crop value and timing: simply watering the most valuable crop first saves about as much as Paala here.</p>
+        </section>
+      </aside>
+    </main>
+
+    <div class="key">
+      <div id="legend" class="legend"></div>
+      <p>Colour shows what to do, not temperature: differences between plots are not measured. Plots traced by eye from a satellite photo that was not taken tonight. Farmer names, crops and values are invented.</p>
+    </div>
+
+    <footer class="night">
+      <div class="controls">
+        <button id="play" aria-label="Play the night"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5v14l11-7z" /><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg></button>
+        <div>
+          <div id="clock" class="clock">18:00</div>
+          <div id="village-temp" class="village-temp"></div>
+          <div id="power" class="power">Power on</div>
+        </div>
+      </div>
+
+      <div class="strip">
+        <div class="sky">
+          <svg viewBox="0 0 750 100" preserveAspectRatio="none" aria-hidden="true">
+            <clipPath id="below"><rect id="freezing" x="0" y="0" width="750" height="100" /></clipPath>
+            <path id="ice" clip-path="url(#below)" />
+            <path id="curve" />
+          </svg>
+          <div id="damage" class="damage"><span>Damage points: potato −1°C, mustard −2°C</span></div>
+          <div id="zero" class="zero"><span>0°C</span></div>
+          <input id="slider" type="range" min="0" max="750" step="5" value="0" aria-label="Time of night" />
+        </div>
+        <div class="lanes">
+          <div id="lane" class="lane" role="group" aria-label="Pump turns"><span id="lane-empty" class="lane-empty">The pump rests. No plot needs water.</span></div>
+          <div id="lane-old" class="lane-old" aria-hidden="true"></div>
+        </div>
+        <div id="gap" class="gap" hidden><span id="gap-label"></span></div>
+        <div id="head" class="head" aria-hidden="true"><i id="dot"></i></div>
+        <div class="ticks" aria-hidden="true"><span style="left:0">18:00</span><span style="left:24%">21:00</span><span style="left:48%">00:00</span><span style="left:72%">03:00</span><span style="left:100%">06:30</span></div>
+      </div>
+    </footer>
+
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

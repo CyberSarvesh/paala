@@ -9,7 +9,7 @@ Data and tools Paala uses or plans to use. All farmers and fields in the demo ar
 - Forecast error: [Frontiers in AI, 2022](https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2022.963781/epub)
 - Crop limits: [Saskatchewan Agriculture](https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/agribusiness-farmers-and-ranchers/sask-ag-now/crops/fall-frost-on-crops), [hardiness table](https://pmc.ncbi.nlm.nih.gov/articles/PMC10202904/table/Tab2)
 - January 2023 losses: [Down To Earth](https://www.downtoearth.org.in/news/climate-change/frost-causes-heavy-damage-to-potato-vegetable-crops-in-north-india-87256)
-- Built with [Kiro](https://kiro.dev) and Kiro Crew
+- Built with [Kiro](https://kiro.dev) and Kiro Crew, and with [Claude Code](https://claude.com/claude-code)
 - Cropland map: [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access), CC BY 4.0. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
 - Python libraries: pytest, PyYAML, NumPy, SciPy, rasterio, Matplotlib, Requests, pandas, earthaccess
 - Map photo: [Amazon Location Service](https://aws.amazon.com/location/) satellite style when deployed with a map key, otherwise [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Esri, Maxar, Earthstar Geographics)

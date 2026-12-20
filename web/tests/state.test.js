@@ -14,10 +14,11 @@ const index = {
 };
 
 describe('scenario, cut, reset', () => {
-  it('opens on the forecast as issued, full power', () => {
+  it('opens on the labelled -2 C frost night, or on the first night if there is none', () => {
     const s = initialState(index);
-    expect(s).toEqual({ scenario: 1, cut: false, minute: 0 });
-    expect(planName(index, s)).toBe('f_b.json');
+    expect(s).toEqual({ scenario: 2, cut: false, minute: 0 });
+    expect(planName(index, s)).toBe('l2_b.json');
+    expect(initialState({ scenarios: index.scenarios.slice(0, 2) }).scenario).toBe(0);
   });
 
   it('switches scenario', () => {
