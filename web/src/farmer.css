@@ -34,6 +34,19 @@ header { display: grid; grid-template-columns: auto 1fr; align-items: center; ga
 .cut.again { background: none; color: inherit; box-shadow: inset 0 0 0 2px var(--night); }
 .cut:disabled { opacity: 0.6; cursor: wait; }
 
+/* "Sleep until your turn": night-dark once the alarm is set */
+.alarm { display: grid; gap: 8px; border-radius: 18px; padding: 18px 20px 20px; background: #fffaf0; transition: background-color 0.5s, color 0.5s; }
+.alarm-line { font-size: 26px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.alarm p[lang='en'] { font-size: 16px; line-height: 1.4; }
+.alarm button { min-height: 60px; padding: 10px; border-radius: 12px; font-size: 22px; font-weight: 700; background: var(--mustard); color: #231a00; }
+.alarm.on { background: var(--night-deep); color: var(--frost); }
+.alarm.on button { background: none; color: inherit; box-shadow: inset 0 0 0 2px var(--line); font-size: 19px; }
+.alarm.on .alarm-try { background: var(--night-up); box-shadow: none; }
+.wake { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 18px; padding: 28px; text-align: center; background: var(--mustard); color: #231a00; animation: dawn 1.8s ease-in-out infinite alternate; }
+@keyframes dawn { to { background: #ffe08a; } }
+.wake-line { font-size: clamp(38px, 11vw, 56px); line-height: 1.2; font-weight: 800; font-stretch: 88%; text-wrap: balance; max-width: 12em; }
+.wake button { min-height: 84px; padding: 12px 24px; border-radius: 16px; background: #231a00; color: #fff; font-size: 28px; font-weight: 700; }
+
 .mapbox p { font-weight: 600; font-size: 17px; }
 #minimap { height: 320px; border-radius: 14px; overflow: hidden; margin: 8px 0; }
 #minimap.maplibregl-map { font: inherit; }

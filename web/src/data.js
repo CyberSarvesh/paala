@@ -24,6 +24,11 @@ export function validatePlan(p, name) {
   return p;
 }
 
+function validateLines(x, name) {
+  if (!x?.before || !x?.after) fail(name, 'needs before and after');
+  return x;
+}
+
 function validateIndex(x, name) {
   if (!x || !Array.isArray(x.scenarios) || x.scenarios.length === 0) fail(name, 'no scenarios');
   for (const s of x.scenarios) {
@@ -64,6 +69,7 @@ export function createSource({ base = 'data/', fetchImpl = (...a) => fetch(...a)
     index: () => getJson('index.json', validateIndex),
     fields: () => getJson('fields.geojson', validateFields),
     plan: (file) => getJson(file, validatePlan),
+    lines: () => getJson('farmer_lines.json', validateLines), // the practice night's Hindi, before and after the cut
   };
 }
 

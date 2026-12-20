@@ -57,9 +57,30 @@ def replan_lines():
     return out
 
 
+PRACTICE = "sim-m2"
+
+
+def farmer_lines():
+    """Every farmer's Hindi line on the practice night, for when the website has no live API to ask."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from paala_api.messages import message
+    from planner import scenarios
+
+    _, fields, _, before, after = next(c for c in scenarios.cases() if c[0]["village"] == PRACTICE)
+    props = {f["field_id"]: f for f in fields}
+    was = {f["field_id"]: f for f in before["fields"]}
+    return {"before": {f["field_id"]: message(f, props[f["field_id"]], before["windows"]) for f in before["fields"]},
+            "after": {f["field_id"]: message(f, props[f["field_id"]], after["windows"], was[f["field_id"]])
+                      for f in after["fields"]}}
+
+
 if __name__ == "__main__":
     lines = ROOT / "web" / "public" / "data" / "replan_lines.json"
     lines.write_text(json.dumps(replan_lines(), ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {lines}")
+    lines = lines.with_name("farmer_lines.json")
+    lines.write_text(json.dumps(farmer_lines(), ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {lines}")
     SCENARIOS_OUT.write_text(json.dumps(scenario_seeds(), ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {SCENARIOS_OUT}")

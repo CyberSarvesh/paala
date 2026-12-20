@@ -29,6 +29,13 @@
         <p id="text" class="text"></p>
       </section>
 
+      <section id="alarm" class="alarm" hidden>
+        <p id="alarm-line" class="alarm-line"></p>
+        <p id="alarm-english" lang="en"></p>
+        <button id="alarm-set" aria-pressed="false"></button>
+        <button id="alarm-try" class="alarm-try" hidden>अलार्म सुनकर देखिए <small lang="en">Hear the alarm now</small></button>
+      </section>
+
       <button id="cut" class="cut" hidden><span id="cut-label">बिजली चली गई</span><small id="cut-english" lang="en"></small></button>
 
       <section id="mapbox" class="mapbox" hidden>
@@ -40,9 +47,14 @@
       <footer>
         <p id="source" lang="en"></p>
         <p>प्रयोग के लिए अनुमान। नाम और खेत काल्पनिक हैं।<br /><span lang="en">An experimental estimate. Names and fields are made up.</span></p>
-        <a href="./index.html" lang="en">Control room</a>
+        <a href="./index.html" lang="en">The story of one farmer's night</a>
       </footer>
     </main>
+    <div id="wake" class="wake" role="alertdialog" aria-labelledby="wake-line" hidden>
+      <p id="wake-line" class="wake-line"></p>
+      <p id="wake-english" lang="en"></p>
+      <button id="wake-stop">जाग गए <small lang="en">I am awake</small></button>
+    </div>
     <audio id="audio" preload="none"></audio>
     <script type="module" src="/src/farmer.js"></script>
   </body>
