@@ -2,7 +2,7 @@
 
 It is a frost night in a village in Rajasthan. 24 farmers share one pump. Water can save Jagdish's potatoes, but only if his turn comes before the coldest hours. So does he sleep, or stand in his field and wait? And if the power fails while he is asleep, who tells him his time has changed?
 
-Paala tells each farmer one thing, in spoken Hindi: your turn is at 1:49, or cover your crop, or sleep well. When the power fails it plans the whole night again and moves every farmer's time.
+Paala tells each farmer one thing, in spoken Hindi: your turn is at 1:49, or cover your crop, or sleep well. When someone reports a power cut, it plans the whole night again and moves every farmer's time.
 
 It does this by predicting which fields will freeze tonight, then working out which ones the village's only pump can save.
 
@@ -16,7 +16,7 @@ Jagdish is a made-up name and the frost night is simulated. The problem is real:
 | `farmer.html` | What a farmer opens on a phone: the answer in Hindi, the voice, and an alarm that moves when the turn moves |
 | `village.html` | All 24 plots, the pump's night, and why each plot was chosen |
 
-The alarm rings only while the page is open, so the phone must stay on and charging. With no live service, the story and the practice night use a saved copy of the plan and say so on screen.
+The farmer's page is a web page. It does not send SMS or notifications, and Paala cannot detect a power cut by itself: in the demo, you report it with a button. An open page asks for a newer plan every minute. The alarm rings only while the page is open, so the phone must stay on and charging. With no live service, the story and the practice night use a saved copy of the plan and say so on screen.
 
 ## About this project
 

@@ -44,14 +44,14 @@ const STEPS = {
   }),
   evening: () => ({
     title: 'His phone tells him when to come.',
-    body: 'So he eats, goes to bed, and sleeps until then.',
+    body: 'He opens Paala, sets the alarm, and leaves the phone charging beside his bed. Now he can sleep.',
     call: message(one, before, 'evening'),
     next: `${clock12(one.cutStart)}: cut the power`,
     danger: true,
   }),
   cut: () => ({
     title: 'The power fails. The pump stops.',
-    body: `${name(HERO)} is asleep. His turn at ${clock12(one.was.start_min)} is no longer true.`,
+    body: `${name(HERO)} is asleep. His turn at ${clock12(one.was.start_min)} is no longer true. Someone in the village has to report the cut. Here, you just did.`,
     busy: true,
   }),
   news: () => ({
@@ -101,7 +101,7 @@ function render({ focus = true } = {}) {
   $('ghost-note').textContent = s.ghost || '';
   $('call').hidden = !s.call;
   if (s.call) {
-    $('call-to').textContent = `${s.call.to}'s phone`;
+    $('call-to').textContent = `Paala, open on ${s.call.to}'s phone`;
     $('call-hi').textContent = s.call.hi;
     $('call-en').textContent = s.call.en;
     $('listen').hidden = !s.call.clip;
@@ -163,7 +163,7 @@ async function next() {
   beat += 1;
   render();
   if (BEATS[beat] === 'cut') {
-    await Promise.all([cutPower(), pause(2600)]); // long enough to see the lights go out
+    await Promise.all([cutPower(), pause(3800)]); // long enough to see the lights go out
     beat += 1;
     render();
   }
