@@ -5,7 +5,7 @@ a { color: inherit; text-underline-offset: 3px; }
 h1:focus { outline: none; }
 
 .stage { position: relative; height: 100svh; min-height: 640px; overflow: hidden; color: var(--frost); background: linear-gradient(#0d1638, #1b2c6b 48%, #34509a 66%); }
-.stage::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 2s; background: linear-gradient(#8fb0e6, #ffcf9f 46%, #ffe0b0 64%); }
+.stage::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s; background: linear-gradient(#8fb0e6, #ffcf9f 46%, #ffe0b0 64%); }
 .stage[data-beat='morning']::before { opacity: 1; }
 .sky, .ground { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sky { transition: opacity 2s; }
@@ -46,6 +46,7 @@ h1 { font-size: clamp(34px, 3.5vw, 72px); line-height: 1.06; font-weight: 800; f
 [data-beat='morning'] .bar, [data-beat='morning'] .words { color: #1d2142; }
 [data-beat='morning'] .when, [data-beat='morning'] .brand span { color: #8a1f3f; }
 [data-beat='morning'] .next { background: #1d2142; color: #fff; }
+[data-beat='morning'] :is(.bar, .words, .when, .brand span) { transition: color 0.3s 0.4s; } /* dark words wait for the light sky */
 
 /* ---- the drawing ---- */
 .moon { transform: translate(1010px, 170px); transition: transform 3s ease-in-out; }

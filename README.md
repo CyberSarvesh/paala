@@ -1,5 +1,7 @@
 # Paala
 
+**Try it: https://main.d3a55xkl9cbkz7.amplifyapp.com**
+
 It is a frost night in a village in Rajasthan. 24 farmers share one pump. Water can save Jagdish's potatoes, but only if his turn comes before the coldest hours. So does he sleep, or stand in his field and wait? And if the power fails while he is asleep, who tells him his time has changed?
 
 Paala tells each farmer one thing, in spoken Hindi: your turn is at 1:49, or cover your crop, or sleep well. When someone reports a power cut, it plans the whole night again and moves every farmer's time.

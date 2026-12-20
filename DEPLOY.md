@@ -23,7 +23,10 @@ powershell -ExecutionPolicy Bypass -File .\deploy.ps1
 Answer `y` when it shows the list of changes. It ends with `10 of 10 worked` and `DONE`.
 If it stops with an error, paste the whole output to Claude.
 
-## 2. Put the map online
+## 2. Put the website online
+
+Already online at https://main.d3a55xkl9cbkz7.amplifyapp.com. To update it, open the `paala` app in Amplify and drag in the new `paala-web.zip`.
+The first time, it was done like this:
 
 1. Open https://ap-south-1.console.aws.amazon.com/amplify/apps
 2. **Create new app**, then **Deploy without Git**.
