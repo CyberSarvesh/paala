@@ -139,6 +139,7 @@ async function fetchClip(id, key) {
 async function cutPower() {
   replan = 'Saved copy of the new plan (no live service).';
   if (!live) return;
+  copy = live.copyOf(VILLAGE); // a fresh copy each time: cutting the same one twice only returns its saved plan
   const began = performance.now();
   try {
     const answer = await live.cut(copy, { night: after.night, start: one.cutStart, end: one.cutEnd });
